@@ -1,0 +1,104 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Controllers\Admin;
+
+use App\Core\HttpException;
+use App\Core\Request;
+use App\Core\Response;
+use App\Core\Session;
+use App\Repositories\OrderRepository;
+use App\Services\Maintenance;
+use App\Services\OrderMailer;
+use App\Services\OrderService;
+use App\Services\PhotoStorage;
+use App\Services\PhotoZip;
+
+final class OrderController extends AdminController
+{
+    public function __construct(
+        private OrderRepository $orders,
+        private OrderService $service,
+        private OrderMailer $mailer,
+        private PhotoStorage $photos,
+        private PhotoZip $zip,
+        private Session $session,
+        private Maintenance $maintenance
+    ) {
+    }
+
+    public function index(Request $request): Response
+    {
+        $this->maintenance->runDaily();
+        $status = $request->query('estado', 'abiertos');
+        $text = $request->query('buscar');
+        // Al buscar se mira en todos los pedidos, no solo en los abiertos.
+        $status = $text !== '' ? 'todos' : $status;
+        return $this->page('orders', 'Pedidos', 'pedidos', $this->orders->search($status, $text, (int) $request->query('pag', '1')) + [
+            'status' => $status,
+            'text' => $text,
+            'counts' => $this->orders->countByStatus(),
+            'usedBytes' => $this->photos->usedBytes(),
+        ]);
+    }
+
+    public function show(Request $request, int $id): Response
+    {
+        $order = $this->order($id);
+        return $this->page('order', "Pedido {$order['number']}", 'pedidos', [
+            'order' => $order,
+            'photosByItem' => $this->photos->forOrder($id),
+            'whatsappText' => "Hola {$order['first_name']}. " . $this->mailer->message($order, $order['state']),
+        ]);
+    }
+
+    public function advance(Request $request, int $id): Response
+    {
+        $order = $this->order($id);
+        // Si dos personas tocan el botón a la vez, el pedido avanza un solo paso.
+        if ($request->input('from') !== $order['status']) {
+            return $this->back("/admin/pedidos/$id", 'El pedido ya había cambiado de estado. Revisalo.', 'info');
+        }
+        $next = $this->service->advance($order);
+        return $this->back("/admin/pedidos/$id", "El pedido pasó a: {$next->label()}.");
+    }
+
+    public function confirmPrinted(Request $request, int $id): Response
+    {
+        $deleted = $this->service->confirmPrinted($this->order($id));
+        return $this->back("/admin/pedidos/$id", 'Pedido impreso. ' . ($deleted === 1 ? 'Se borró 1 foto.' : "Se borraron $deleted fotos."));
+    }
+
+    public function cancel(Request $request, int $id): Response
+    {
+        $this->service->cancel($this->order($id));
+        return $this->back("/admin/pedidos/$id", 'Cancelaste el pedido y se borraron sus fotos.', 'info');
+    }
+
+    public function note(Request $request, int $id): Response
+    {
+        $this->order($id);
+        $this->orders->setNote($id, mb_substr($request->input('note'), 0, 2000));
+        return $this->back("/admin/pedidos/$id", 'Guardaste la nota.');
+    }
+
+    public function downloadAll(Request $request, int $id): Response
+    {
+        $order = $this->order($id);
+        $this->session->release();
+        set_time_limit(0);
+        return Response::download($this->zip->build($order), "{$order['number']}-{$order['last_name']}.zip", deleteAfter: true);
+    }
+
+    public function downloadPhoto(Request $request, int $id): Response
+    {
+        $photo = $this->photos->find($id) ?? throw HttpException::notFound();
+        $file = PhotoStorage::originalPath($photo);
+        return is_file($file) ? Response::download($file, $this->zip->fileName($photo)) : throw HttpException::notFound();
+    }
+
+    private function order(int $id): array
+    {
+        return $this->orders->find($id) ?? throw HttpException::notFound();
+    }
+}

@@ -1,0 +1,54 @@
+<?php
+/** @var array $orders @var int $total @var int $pages @var int $page @var string $status @var string $text @var array $counts @var int $usedBytes */
+use App\Services\OrderStatus;
+
+$open = array_sum(array_diff_key($counts, ['entregado' => 0, 'cancelado' => 0]));
+$tabs = ['abiertos' => ['Abiertos', $open]];
+foreach (OrderStatus::cases() as $case) {
+    $tabs[$case->value] = [$case->label(), $counts[$case->value] ?? 0];
+}
+$tabs['todos'] = ['Todos', array_sum($counts)];
+?>
+<div class="admin-head">
+  <h1>Pedidos</h1>
+  <p class="muted"><?= icon('hard-drives') ?> Las fotos guardadas ocupan <?= file_size($usedBytes) ?></p>
+</div>
+
+<nav class="admin-tabs" aria-label="Filtrar por estado">
+  <?php foreach ($tabs as $key => [$label, $count]): ?>
+    <a href="<?= url("/admin?estado=$key") ?>"<?= $key === $status ? ' aria-current="page"' : '' ?>><?= e($label) ?> <span><?= $count ?></span></a>
+  <?php endforeach ?>
+</nav>
+
+<form class="admin-search" method="get" action="<?= url('/admin') ?>" role="search">
+  <label class="sr-only" for="buscar">Buscar pedidos</label>
+  <input class="input" id="buscar" name="buscar" type="search" value="<?= e($text) ?>" placeholder="Número, nombre, teléfono, correo o DNI">
+  <button class="btn btn-ghost" type="submit">Buscar</button>
+</form>
+
+<?php if ($orders): ?>
+  <div class="table-wrap">
+    <table class="admin-table">
+      <thead><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th>Entrega</th><th>Unidades</th><th class="num">Total</th></tr></thead>
+      <tbody>
+        <?php foreach ($orders as $order): ?>
+          <tr>
+            <td><a class="row-link" href="<?= url("/admin/pedidos/{$order['id']}") ?>"><?= e($order['number']) ?></a><small><?= date('d/m/Y H:i', strtotime($order['created_at'])) ?></small></td>
+            <td><?= e("{$order['first_name']} {$order['last_name']}") ?><small><?= e($order['phone']) ?></small></td>
+            <td><span class="badge oc-status <?= $order['state']->tone() ?>"><?= icon($order['state']->icon()) ?><?= e($order['state']->label()) ?></span></td>
+            <td><?= $order['is_pickup'] ? 'Retiro' : 'Envío' ?><?php if ($order['is_urgent']): ?> <span class="badge badge-ink">Urgente</span><?php endif ?></td>
+            <td><?= (int) $order['units'] ?></td>
+            <td class="num"><?= money((int) $order['total']) ?></td>
+          </tr>
+        <?php endforeach ?>
+      </tbody>
+    </table>
+  </div>
+  <?php if ($pages > 1): ?>
+    <nav class="pager" aria-label="Páginas">
+      <?php for ($n = 1; $n <= $pages; $n++): ?><a class="tb-btn pg-num" href="<?= e(url('/admin?' . http_build_query(['estado' => $status, 'buscar' => $text, 'pag' => $n]))) ?>"<?= $n === $page ? ' aria-current="page"' : '' ?>><?= $n ?></a><?php endfor ?>
+    </nav>
+  <?php endif ?>
+<?php else: ?>
+  <p class="panel muted"><?= $text !== '' ? 'No encontramos pedidos con esa búsqueda.' : 'No hay pedidos en este estado.' ?></p>
+<?php endif ?>
