@@ -1,0 +1,118 @@
+<?php
+declare(strict_types=1);
+
+namespace App\Repositories;
+
+use App\Core\Database;
+use App\Services\OrderStatus;
+
+final class OrderRepository
+{
+    private const PER_PAGE = 30;
+    private const NUMBER_BASE = 1000;
+
+    public function __construct(private Database $db)
+    {
+    }
+
+    /** Número que ve la gente: FE-1001. */
+    public static function number(int $id): string
+    {
+        return 'FE-' . (self::NUMBER_BASE + $id);
+    }
+
+    /** @param array[] $items Renglones, sin order_id. */
+    public function create(array $order, array $items): array
+    {
+        $id = $this->db->insert('orders', $order);
+        foreach ($items as &$item) {
+            $item['id'] = $this->db->insert('order_items', $item + ['order_id' => $id]);
+        }
+        return ['id' => $id, 'itemIds' => array_column($items, 'id')];
+    }
+
+    public function find(int $id): ?array
+    {
+        return $this->withDetails($this->db->one('SELECT * FROM orders WHERE id = ?', [$id]));
+    }
+
+    public function byToken(string $token): ?array
+    {
+        return $this->withDetails($this->db->one('SELECT * FROM orders WHERE token = ?', [$token]));
+    }
+
+    public function forCustomer(int $customerId): array
+    {
+        $orders = $this->db->all('SELECT * FROM orders WHERE customer_id = ? ORDER BY id DESC LIMIT 50', [$customerId]);
+        return array_map($this->withDetails(...), $orders);
+    }
+
+    /** @return array{orders: array[], total: int, pages: int, page: int} */
+    public function search(string $status, string $text, int $page): array
+    {
+        $where = ['1 = 1'];
+        $params = [];
+        if ($status === 'abiertos') {
+            $where[] = "status NOT IN ('entregado', 'cancelado')";
+        } elseif (OrderStatus::tryFrom($status)) {
+            $where[] = 'status = ?';
+            $params[] = $status;
+        }
+        if ($text !== '') {
+            $like = '%' . addcslashes($text, '%_\\') . '%';
+            $where[] = "(CONCAT(first_name, ' ', last_name) LIKE ? OR email LIKE ? OR phone LIKE ? OR dni = ? OR id = ?)";
+            array_push($params, $like, $like, $like, $text, (int) digits($text) - self::NUMBER_BASE);
+        }
+        $condition = implode(' AND ', $where);
+        $total = (int) $this->db->value("SELECT COUNT(*) FROM orders WHERE $condition", $params);
+        $pages = max(1, (int) ceil($total / self::PER_PAGE));
+        $page = max(1, min($page, $pages));
+        $offset = ($page - 1) * self::PER_PAGE;
+        $orders = $this->db->all(
+            "SELECT o.*, (SELECT COALESCE(SUM(quantity), 0) FROM order_items i WHERE i.order_id = o.id) AS units
+             FROM orders o WHERE $condition ORDER BY o.id DESC LIMIT " . self::PER_PAGE . " OFFSET $offset",
+            $params
+        );
+        return [
+            'orders' => array_map(static fn ($o) => $o + ['number' => self::number((int) $o['id']), 'state' => OrderStatus::from($o['status'])], $orders),
+            'total' => $total,
+            'pages' => $pages,
+            'page' => $page,
+        ];
+    }
+
+    /** @return array<string, int> Cantidad de pedidos por estado. */
+    public function countByStatus(): array
+    {
+        return array_map('intval', array_column($this->db->all('SELECT status, COUNT(*) AS n FROM orders GROUP BY status'), 'n', 'status'));
+    }
+
+    public function setStatus(int $id, OrderStatus $status): void
+    {
+        $this->db->update('orders', ['status' => $status->value], $id);
+    }
+
+    public function markPaid(int $id): void
+    {
+        $this->db->update('orders', ['paid_at' => date('Y-m-d H:i:s')], $id);
+    }
+
+    public function markPrinted(int $id): void
+    {
+        $this->db->update('orders', ['printed_at' => date('Y-m-d H:i:s')], $id);
+    }
+
+    public function setNote(int $id, string $note): void
+    {
+        $this->db->update('orders', ['internal_note' => $note], $id);
+    }
+
+    private function withDetails(?array $order): ?array
+    {
+        return $order === null ? null : $order + [
+            'number' => self::number((int) $order['id']),
+            'state' => OrderStatus::from($order['status']),
+            'items' => $this->db->all('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', [$order['id']]),
+        ];
+    }
+}
