@@ -1,0 +1,101 @@
+/* Paso "Pago": elige cómo pagar y confirma el pedido. */
+import { PICKUP, clearCart, getCart, priceCart, selectedZone, summaryHTML } from '../cart.js';
+import { post } from '../core/api.js';
+import { $, esc, money } from '../core/dom.js';
+import { shop, url } from '../core/shop.js';
+import { session } from '../core/storage.js';
+
+/** Solo lo que el servidor necesita: los precios los pone él. */
+const toOrderItem = ({ slug, qty, option, paper, border, photos }) => ({
+  slug, qty, option, paper, border, photos: photos.map((p) => ({ token: p.token, qty: p.qty })),
+});
+
+export function init() {
+  const cart = getCart();
+  const buyer = session.get('buyer');
+  if (!cart.items.length || !cart.zone) { location.replace(url('/carrito')); return; }
+  if (!buyer) { location.replace(url('/datos')); return; }
+
+  const isPickup = cart.zone === PICKUP;
+  const price = priceCart(cart);
+  const button = $('#confirm-btn');
+  let payment = null;
+
+  function renderOptions() {
+    $('#pay-options').innerHTML = '<legend class="sr-only">Forma de pago</legend>' + shop.payments.map((p) => {
+      const disabled = p.pickupOnly && !isPickup;
+      return `
+        <label class="opt-card">
+          <input type="radio" name="payment" value="${p.id}" ${disabled ? 'disabled' : ''}>
+          <span class="radio" aria-hidden="true"></span>
+          <i class="ph ph-${p.icon} opt-icon" aria-hidden="true"></i>
+          <span class="opt-body"><strong>${esc(p.name)}</strong><span>${disabled ? 'Solo si retirás en el local.' : esc(p.detail)}</span></span>
+        </label>`;
+    }).join('');
+  }
+
+  function renderRecap() {
+    const zone = selectedZone(cart);
+    const place = isPickup
+      ? `Retiro en el local${cart.urgent ? `, urgente en ${esc(shop.urgent.time)}` : ''}<br>${esc(shop.pickup.address)}`
+      : `${esc(zone.name)}<br>${esc([buyer.address, buyer.city, buyer.province, cart.zip].join(', '))}`;
+    $('#recap').innerHTML = `
+      <div class="recap">
+        <div class="recap-head"><span>Datos</span><a href="${url('/datos')}">Cambiar</a></div>
+        <p>${esc(buyer.first_name)} ${esc(buyer.last_name)}<br>DNI ${esc(buyer.dni)}<br>${esc(buyer.phone)}${buyer.email ? '<br>' + esc(buyer.email) : ''}</p>
+      </div>
+      <div class="recap">
+        <div class="recap-head"><span>Entrega</span><a href="${url('/carrito')}#envio">Cambiar</a></div>
+        <p>${place}</p>
+      </div>`;
+  }
+
+  function setBusy(busy) {
+    button.disabled = busy;
+    button.innerHTML = busy
+      ? '<span class="btn-spin" aria-hidden="true"></span>Confirmando'
+      : `<span class="btn-pay">Confirmar pedido <span class="nw">de <b>${money(price.total)}</b></span></span>`;
+  }
+
+  function showError(message) {
+    $('#pay-error').textContent = message;
+    $('#pay-error').hidden = !message;
+  }
+
+  $('#pay-options').addEventListener('change', (e) => { payment = e.target.value; showError(''); });
+
+  $('#pay-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!payment) {
+      showError('Elegí una forma de pago.');
+      $('#pay-options input:not(:disabled)')?.focus();
+      return;
+    }
+    setBusy(true);
+    try {
+      const { redirect } = await post('/api/pedidos', {
+        items: cart.items.map(toOrderItem),
+        delivery: { zone: cart.zone, zip: cart.zip, urgent: cart.urgent },
+        coupon: cart.coupon?.code ?? '',
+        buyer,
+        payment,
+        total: price.total,
+      });
+      clearCart();
+      location.replace(redirect);
+    } catch (error) {
+      setBusy(false);
+      showError(error.message);
+      $('#pay-error').scrollIntoView({ block: 'center' });
+    }
+  });
+
+  $('#side-summary').innerHTML = summaryHTML(cart, price);
+  renderOptions();
+  renderRecap();
+  setBusy(false);
+  if (!shop.storeOpen) {
+    button.disabled = true;
+    showError('En este momento no estamos recibiendo pedidos por la web.');
+  }
+}

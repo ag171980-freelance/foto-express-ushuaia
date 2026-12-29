@@ -1,0 +1,122 @@
+/* Página de producto: galería, opciones, fotos y cantidad. */
+import { getCart, newItemId, saveCart, unitPrice, updateBadge } from '../cart.js';
+import { $, $$, clamp, esc, icon, lcFirst, money, plural, toast } from '../core/dom.js';
+import { productBySlug, url } from '../core/shop.js';
+import { PhotoPicker } from '../photo-picker.js';
+
+const MAX_UNITS = 99;
+const MAX_PHOTOS = 100;
+
+export function init() {
+  const product = productBySlug($('#product').dataset.slug);
+  const form = $('#pd-form');
+  const editId = new URLSearchParams(location.search).get('editar');
+  const editing = getCart().items.find((i) => i.id === editId && i.slug === product.slug) || null;
+  const isEach = product.photoMode === 'each';
+  const perUnit = product.photoMode === 'fixed' ? product.photosPerUnit : 0;
+  let qty = editing?.qty ?? 1;
+
+  const picker = product.photoMode === 'none' ? null : new PhotoPicker({
+    max: perUnit || MAX_PHOTOS,
+    photos: editing?.photos,
+    renderItem: renderPhoto,
+    onChange: renderSummary,
+  });
+
+  function renderPhoto(photo) {
+    const name = esc(photo.name);
+    return `
+      <div class="pd-photo" data-photo="${photo.id}">
+        <img src="${esc(photo.src)}" alt="">
+        <span class="photo-name" title="${name}">${name}</span>
+        ${isEach ? `
+        <span class="stepper">
+          <button type="button" data-step="-1" aria-label="Una menos de ${name}">${icon('minus')}</button>
+          <input type="number" min="1" max="999" value="${photo.qty}" inputmode="numeric" aria-label="Cantidad de ${name}">
+          <button type="button" data-step="1" aria-label="Una más de ${name}">${icon('plus')}</button>
+        </span>` : ''}
+        <button class="pd-photo-rm" type="button" data-remove aria-label="Quitar ${name}">${icon('x')}</button>
+        ${PhotoPicker.overlay(photo)}
+      </div>`;
+  }
+
+  const option = () => form.elements.option?.value ?? '';
+  const units = () => (isEach ? picker.photos.reduce((sum, p) => sum + p.qty, 0) : qty);
+  const missingPhotos = () => {
+    if (!picker) return 0;
+    return perUnit ? perUnit - picker.photos.length : Number(picker.photos.length === 0);
+  };
+
+  function renderSummary() {
+    const unit = unitPrice(product, option());
+    const missing = missingPhotos();
+    const canAdd = !missing && (!picker || picker.isReady);
+    $('#pd-price').textContent = money(unit);
+    if (product.options.length) $('#pd-opt-value').textContent = option();
+    if (picker) renderPhotoCount();
+    $('#buy-sum').innerHTML = missing
+      ? `<p class="muted">${perUnit ? `Subí ${plural(missing, 'foto', 'fotos')}${missing < perUnit ? ' más' : ''} para ver el total.` : 'Subí al menos una foto para ver el total.'}</p>`
+      : `<div class="r"><span>${units()} × ${money(unit)}</span><span>${money(units() * unit)}</span></div>
+         <div class="r total"><span>Total</span><span>${money(units() * unit)}</span></div>`;
+    $('#add-btn').disabled = !canAdd;
+    $('#add-btn span').textContent = picker?.isUploading ? 'Subiendo fotos' : editing ? 'Guardar cambios' : 'Agregar al carrito';
+  }
+
+  function renderPhotoCount() {
+    const count = picker.photos.length;
+    $('#photo-count').textContent = perUnit ? `${count} de ${perUnit}` : count ? plural(count, 'foto', 'fotos') : '';
+    $('#dropzone').hidden = perUnit > 0 && count >= perUnit;
+    $('#dropzone h2').textContent = count ? 'Agregar otra foto' : 'Elegir fotos';
+  }
+
+  function setQty(value) {
+    qty = clamp(value, 1, MAX_UNITS);
+    $('#qty').value = qty;
+    renderSummary();
+  }
+
+  /* ---------- Galería ---------- */
+  $('#pd-thumbs')?.addEventListener('click', (e) => {
+    const thumb = e.target.closest('[data-src]');
+    if (!thumb) return;
+    $('#pd-main-img').src = thumb.dataset.src;
+    $$('#pd-thumbs button').forEach((b) => b.setAttribute('aria-pressed', String(b === thumb)));
+  });
+
+  /* ---------- Formulario ---------- */
+  form.addEventListener('change', (e) => { if (e.target.name === 'option') renderSummary(); });
+  $('.pd-qty')?.addEventListener('click', (e) => {
+    const button = e.target.closest('[data-qty]');
+    if (button) setQty(qty + Number(button.dataset.qty));
+  });
+  $('#qty')?.addEventListener('change', (e) => setQty(parseInt(e.target.value, 10) || 1));
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if ($('#add-btn').disabled) return;
+    const cart = getCart();
+    const item = {
+      id: editing?.id ?? newItemId(), slug: product.slug, title: product.title, option: option(), qty, photos: picker?.toCart() ?? [],
+    };
+    const added = units();
+    // El mismo producto sin fotos y con la misma opción se suma al renglón que ya está.
+    const same = !editing && !picker && cart.items.find((i) => i.slug === item.slug && i.option === item.option);
+    if (same) same.qty = Math.min(MAX_UNITS, same.qty + qty);
+    else cart.items = editing ? cart.items.map((i) => (i.id === editing.id ? item : i)) : [...cart.items, item];
+    saveCart(cart);
+    if (editing) { location.href = url('/carrito'); return; }
+
+    updateBadge(true);
+    toast(`Agregaste ${added} × ${product.title}${item.option ? ` (${lcFirst(item.option)})` : ''} al carrito.`);
+    picker?.clear();
+    if (!isEach) setQty(1);
+    $('#go-cart').hidden = false;
+    $('#go-cart').classList.replace('btn-ghost', 'btn-dark');
+  });
+
+  if (editing?.option) form.elements.option.value = editing.option;
+  if (!isEach) $('#qty').value = qty;
+  if (picker) picker.render();
+  else renderSummary();
+  if (getCart().items.length) $('#go-cart').hidden = false;
+}

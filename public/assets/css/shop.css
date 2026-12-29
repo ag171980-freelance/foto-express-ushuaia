@@ -1,0 +1,60 @@
+/* Agregados a styles.css para la versión con servidor. */
+
+.site-notice { padding: 8px var(--gutter); background: var(--ink); color: #fff; text-align: center; font-size: .92rem; font-weight: 600; }
+
+/* Ajustes que en la demo estaban escritos en cada página */
+.section-flush { padding-top: 0; }
+.section-surface { background: var(--surface); }
+.how .section-head, .reviews-head .section-head { margin: 0; }
+.feat-meta .badge { margin-bottom: .6rem; }
+.feat-card.is-main .feat-meta > div:last-child { text-align: right; }
+.tile-disc p, .tile-urgent p { margin-top: .35rem; }
+.tile-urgent > i { font-size: 1.8rem; }
+.size-info .muted { margin-top: .3rem; }
+.panel-title h2 { font-size: 1.15rem; }
+.photo-count { font-size: .95rem; font-weight: 600; }
+.spec-text { display: grid; gap: 1rem; align-content: start; }
+.spec-text .h-section, .pd-spec-text .h-section { font-size: clamp(1.6rem, 2.6vw, 2.2rem); }
+.other-sizes button { border: 0; cursor: pointer; }
+.opt-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.login-hint { margin-bottom: 24px; }
+.login-hint a { color: var(--text); font-weight: 700; }
+.sum-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.sum-head a { font-size: .92rem; font-weight: 600; }
+.co-section > h2 .muted { font-size: 1rem; font-weight: 600; }
+.side-trust { margin-top: 16px; padding: 0 4px; }
+.cart-empty { margin: 20px 0 88px; }
+.error-page { margin: 56px 0 96px; }
+.error-page h1 { font-size: 1.6rem; }
+.error-page p { max-width: 70ch; overflow-wrap: anywhere; }
+.user-pop form { margin: 0; }
+.user-pop form button { width: 100%; }
+.pager a { text-decoration: none; }
+
+/* Avance de cada foto */
+.upload-status { margin-top: 14px; padding: 10px 14px; border-radius: var(--r-ctl); background: var(--accent-soft); font-weight: 600; font-size: .95rem; }
+.photo-state { position: absolute; inset: auto 8px 8px; display: grid; gap: 8px; }
+.photo-bar { height: 8px; overflow: hidden; border-radius: 4px; background: var(--surface); box-shadow: 0 0 0 1px var(--line-strong); }
+.photo-bar > span { display: block; height: 100%; background: var(--text); transition: width .2s; }
+.photo-state.is-error { padding: 10px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-size: .85rem; font-weight: 600; justify-items: start; }
+.pd-photo { position: relative; }
+.pd-photo .photo-state { position: static; grid-column: 1 / -1; }
+
+/* ---------- Aviso de pedidos en pausa ---------- */
+.closed-modal { width: min(440px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: var(--r-surf); background: var(--surface); color: var(--text); box-shadow: var(--shadow-print); }
+.closed-modal::backdrop { background: rgb(17 16 20 / .6); }
+.closed-body { display: grid; gap: 12px; justify-items: center; padding: 32px 28px 28px; text-align: center; overflow-wrap: anywhere; }
+.closed-icon { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 2rem; }
+.closed-body h2 { margin-top: 4px; font-size: 1.5rem; text-wrap: balance; }
+.closed-body p { color: var(--muted); }
+.closed-actions { display: grid; gap: 10px; width: 100%; margin-top: 12px; }
+html:has(.closed-modal[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .closed-modal, .closed-modal::backdrop { opacity: 0; transition: opacity .25s, transform .4s var(--ease), overlay .25s allow-discrete, display .25s allow-discrete; }
+  .closed-modal { transform: translateY(16px) scale(.97); }
+  .closed-modal[open], .closed-modal[open]::backdrop { opacity: 1; transform: none; }
+  @starting-style {
+    .closed-modal[open], .closed-modal[open]::backdrop { opacity: 0; }
+    .closed-modal[open] { transform: translateY(16px) scale(.97); }
+  }
+}
