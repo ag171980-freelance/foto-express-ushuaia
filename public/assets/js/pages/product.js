@@ -1,7 +1,8 @@
 /* Página de producto: galería, opciones, fotos y cantidad. */
 import { getCart, newItemId, saveCart, unitPrice, updateBadge } from '../cart.js';
 import { $, $$, clamp, esc, icon, lcFirst, money, plural, toast } from '../core/dom.js';
-import { productBySlug, url } from '../core/shop.js';
+import { calculate } from '../core/pricing.js';
+import { productBySlug, shop, url } from '../core/shop.js';
 import { PhotoPicker } from '../photo-picker.js';
 
 const MAX_UNITS = 99;
@@ -50,14 +51,16 @@ export function init() {
   function renderSummary() {
     const unit = unitPrice(product, option());
     const missing = missingPhotos();
+    const [line] = calculate([{ group: '', unit, qty: units(), discount: product.discount }], { tiers: shop.tiers, minOrder: 0 }).lines;
     const canAdd = !missing && (!picker || picker.isReady);
     $('#pd-price').textContent = money(unit);
     if (product.options.length) $('#pd-opt-value').textContent = option();
     if (picker) renderPhotoCount();
     $('#buy-sum').innerHTML = missing
       ? `<p class="muted">${perUnit ? `Subí ${plural(missing, 'foto', 'fotos')}${missing < perUnit ? ' más' : ''} para ver el total.` : 'Subí al menos una foto para ver el total.'}</p>`
-      : `<div class="r"><span>${units()} × ${money(unit)}</span><span>${money(units() * unit)}</span></div>
-         <div class="r total"><span>Total</span><span>${money(units() * unit)}</span></div>`;
+      : `<div class="r"><span>${units()} × ${money(unit)}</span><span>${money(line.gross)}</span></div>
+         ${line.discount ? `<div class="r"><span>${line.tier.percent}% por cantidad</span><span>- ${money(line.discount)}</span></div>` : ''}
+         <div class="r total"><span>Total</span><span>${money(line.total)}</span></div>`;
     $('#add-btn').disabled = !canAdd;
     $('#add-btn span').textContent = picker?.isUploading ? 'Subiendo fotos' : editing ? 'Guardar cambios' : 'Agregar al carrito';
   }

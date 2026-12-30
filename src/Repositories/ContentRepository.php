@@ -8,7 +8,7 @@ use App\Core\Database;
 /** Preguntas frecuentes y consultas recibidas. */
 final class ContentRepository
 {
-    public const TOPICS = ['pedido' => 'Pedido', 'pago' => 'Pagos y descuentos', 'envio' => 'Envíos y retiro', 'calidad' => 'Calidad'];
+    public const TOPICS = ['pedido' => 'Pedido', 'pago' => 'Pagos y descuentos', 'envio' => 'Retiro', 'calidad' => 'Calidad'];
     public const REASONS = [
         'producto' => 'Consulta sobre productos o precios',
         'estado' => 'Estado de mi pedido',

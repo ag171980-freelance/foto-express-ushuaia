@@ -10,6 +10,7 @@ $pageUrl = static fn (int $n): string => url("/categoria/{$category['slug']}?" .
     <p class="lead"><?= e($category['intro']) ?></p>
   </div>
 
+  <?php if (count(array_filter(array_column($categories, 'product_count'))) > 1): ?>
   <nav class="cat-tabs" aria-label="Categorías">
     <?php foreach ($categories as $c): ?>
       <?php if ($c['product_count'] > 0): ?>
@@ -17,6 +18,7 @@ $pageUrl = static fn (int $n): string => url("/categoria/{$category['slug']}?" .
       <?php endif ?>
     <?php endforeach ?>
   </nav>
+  <?php endif ?>
 
   <div class="cat-toolbar" role="region" aria-label="Ordenar y mostrar">
     <form class="tb-group" method="get" id="sort-form">

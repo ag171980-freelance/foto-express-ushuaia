@@ -17,7 +17,7 @@ export function init() {
 
   Object.entries(session.get('buyer', {})).forEach(([name, value]) => { if (form.elements[name]) form.elements[name].value = value; });
   if (isPickup) {
-    $('#h-address span').textContent = 'Retiro en el local';
+    $('#h-address span').textContent = 'Retiro en sucursal';
     $('#address-note').innerHTML = `Lo retirás en <b>${esc(shop.pickup.address)}</b>, ${esc(lcFirst(shop.pickup.hours))}${cart.urgent ? `, con retiro urgente en ${esc(shop.urgent.time)}` : ''}. ${change}`;
   } else {
     $('#h-address span').textContent = 'Dirección de entrega';

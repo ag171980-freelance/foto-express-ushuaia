@@ -43,8 +43,8 @@
         <div class="cfg-block">
           <div class="cfg-label">Papel <span id="paper-note"></span></div>
           <div class="seg">
-            <label><input type="radio" name="paper" value="brillo" checked><strong>Brillo</strong><span>Colores intensos</span></label>
-            <label><input type="radio" name="paper" value="mate"><strong>Mate</strong><span>Sin reflejos ni huellas</span></label>
+            <label><input type="radio" name="paper" value="lustre" checked><strong>Lustre</strong><span>Menos reflejos y huellas</span></label>
+            <label><input type="radio" name="paper" value="brillo"><strong>Brillo</strong><span>Colores más intensos</span></label>
           </div>
         </div>
         <div class="cfg-block" id="border-block">

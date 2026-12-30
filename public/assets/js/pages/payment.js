@@ -29,7 +29,7 @@ export function init() {
           <input type="radio" name="payment" value="${p.id}" ${disabled ? 'disabled' : ''}>
           <span class="radio" aria-hidden="true"></span>
           <i class="ph ph-${p.icon} opt-icon" aria-hidden="true"></i>
-          <span class="opt-body"><strong>${esc(p.name)}</strong><span>${disabled ? 'Solo si retirás en el local.' : esc(p.detail)}</span></span>
+          <span class="opt-body"><strong>${esc(p.name)}</strong><span>${disabled ? 'Solo si retirás en sucursal.' : esc(p.detail)}</span></span>
         </label>`;
     }).join('');
   }
@@ -37,7 +37,7 @@ export function init() {
   function renderRecap() {
     const zone = selectedZone(cart);
     const place = isPickup
-      ? `Retiro en el local${cart.urgent ? `, urgente en ${esc(shop.urgent.time)}` : ''}<br>${esc(shop.pickup.address)}`
+      ? `Retiro en sucursal${cart.urgent ? `, urgente en ${esc(shop.urgent.time)}` : ''}<br>${esc(shop.pickup.address)}`
       : `${esc(zone.name)}<br>${esc([buyer.address, buyer.city, buyer.province, cart.zip].join(', '))}`;
     $('#recap').innerHTML = `
       <div class="recap">

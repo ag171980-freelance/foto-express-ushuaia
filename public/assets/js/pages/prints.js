@@ -2,7 +2,8 @@
 import { getCart, itemQty, newItemId, saveCart, updateBadge } from '../cart.js';
 import { $, esc, icon, money, plural, scrollBehavior, toast } from '../core/dom.js';
 import { nextTier, tierFor } from '../core/pricing.js';
-import { bestPrice, maxPercent, productBySlug, shop, sizes, url } from '../core/shop.js';
+import { bestPrice, cm, frameStyle, maxPercent, packPrice, productBySlug, shop, sizes, turnsFrame, url } from '../core/shop.js';
+import { slide } from '../core/slide.js';
 import { PhotoPicker } from '../photo-picker.js';
 
 const MAX_PHOTOS = 300;
@@ -13,7 +14,7 @@ export function init() {
   const editing = getCart().items.find((i) => i.id === editId) || null;
   const chosen = {
     size: productBySlug(editing?.slug ?? $('#prints').dataset.slug),
-    paper: editing?.paper ?? 'brillo',
+    paper: editing?.paper ?? 'lustre',
     border: editing?.border ?? 'sin',
   };
 
@@ -25,18 +26,19 @@ export function init() {
   });
 
   function renderPhoto(photo) {
-    const { width, height, polaroid } = chosen.size;
+    const { width, height, frame } = chosen.size;
+    const isLandscape = photo.land && (!frame || turnsFrame(chosen.size));
     const classes = [
       'photo-print',
-      photo.land ? 'is-landscape' : 'is-portrait',
+      isLandscape ? 'is-landscape' : 'is-portrait',
       `paper-${chosen.paper}`,
-      polaroid ? 'polaroid' : `border-${chosen.border}`,
+      frame ? '' : `border-${chosen.border}`,
     ].join(' ');
     const name = esc(photo.name);
     return `
       <div class="photo" data-photo="${photo.id}">
         <div class="photo-stage">
-          <div class="${classes}" style="aspect-ratio:${photo.land ? `${height} / ${width}` : `${width} / ${height}`}"><img src="${esc(photo.src)}" alt="${name}"></div>
+          <div class="${classes}" style="aspect-ratio:${isLandscape ? `${height} / ${width}` : `${width} / ${height}`}"><img src="${esc(photo.src)}" alt="${name}"${frame ? ` style="${frameStyle(chosen.size, isLandscape)}"` : ''}></div>
           ${PhotoPicker.overlay(photo)}
           <button class="photo-remove" type="button" data-remove aria-label="Quitar ${name}">${icon('x')}</button>
         </div>
@@ -52,24 +54,27 @@ export function init() {
   }
 
   /* ---------- Tamaño elegido ---------- */
+  let toggle = (el, open) => { el.hidden = !open; };   // al cargar, sin animación
   function renderSize() {
     const s = chosen.size;
-    const canUseGloss = !s.matteOnly;
-    if (!canUseGloss) chosen.paper = 'mate';
+    const canUseGloss = !s.lustreOnly;
+    if (!canUseGloss) chosen.paper = 'lustre';
     form.elements.paper.value = chosen.paper;
     form.querySelector('[name="paper"][value="brillo"]').disabled = !canUseGloss;
 
     document.title = `${s.title} | ${shop.name}`;
     $('#p-title').textContent = s.title;
     $('.crumbs [aria-current]').textContent = s.name;
-    $('#cfg-size-label').textContent = `${s.width} × ${s.height} cm`;
-    $('#paper-note').textContent = canUseGloss ? '' : `Solo mate en ${s.name}`;
-    $('#border-block').hidden = s.polaroid;
-    $('#ladder-block').hidden = !hasTiers();
+    $('#cfg-size-label').textContent = `${cm(s.width)} × ${cm(s.height)} cm`;
+    $('#paper-note').textContent = canUseGloss ? '' : `Solo lustre en ${s.name}`;
+    toggle($('#border-block'), !s.frame);
+    toggle($('#ladder-block'), hasTiers());
+    toggle = slide;
     $('#p-price').innerHTML = `${money(s.price)} <small>por copia</small>`;
     $('#p-from').textContent = hasTiers() ? `desde ${money(bestPrice(s))} pidiendo ${shop.tiers.at(-1).min} o más` : '';
     $('#p-badges').innerHTML = [
-      s.readyHours && `<span class="badge">${icon('clock')}Listo en ${s.readyHours} hs</span>`,
+      s.pack > 1 && `<span class="badge badge-ink">Se venden de a ${s.pack}: ${money(s.price * s.pack)}</span>`,
+      (s.readyHours || shop.readyText) && `<span class="badge">${icon('clock')}${s.readyHours ? `Listo en ${s.readyHours} hs` : esc(shop.readyText)}</span>`,
       hasTiers() && `<span class="badge badge-ok">${icon('tag')}Hasta ${maxPercent}% menos por cantidad</span>`,
     ].filter(Boolean).join('');
     renderSpecs(s);
@@ -79,17 +84,19 @@ export function init() {
 
   function renderSpecs(s) {
     const pixels = (cm, dpi) => Math.round(cm / 2.54 * dpi);
-    const resolution = (dpi) => `${pixels(s.width, dpi)} × ${pixels(s.height, dpi)} px`;
+    const image = s.frame ?? s;
+    const resolution = (dpi) => `${pixels(image.width, dpi)} × ${pixels(image.height, dpi)} px`;
     $('#spec-list').innerHTML = [
-      ['Medida', `${s.width} × ${s.height} cm`],
+      ['Medida', `${cm(s.width)} × ${cm(s.height)} cm`],
+      ...(s.frame ? [['Imagen', `${cm(s.frame.width)} × ${cm(s.frame.height)} cm`]] : []),
       ['Resolución ideal', resolution(300)],
       ['Resolución mínima', resolution(150)],
-      ['Papel', s.matteOnly ? 'Fotográfico, solo mate' : 'Fotográfico, brillo o mate'],
-      ['Terminación', s.polaroid ? 'Marco blanco estilo Polaroid' : 'Con o sin borde blanco'],
+      ['Papel', s.lustreOnly ? 'Fotográfico, lustre' : 'Fotográfico, brillo o lustre'],
+      ['Terminación', s.frame ? 'Marco blanco' : 'Con o sin borde blanco'],
       ...(s.readyHours ? [['Listo en', `${s.readyHours} hs hábiles`]] : []),
     ].map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('');
     $('#other-sizes').innerHTML = sizes.filter((x) => x !== s).slice(0, 6)
-      .map((x) => `<button type="button" class="badge" data-goto="${x.slug}">${esc(x.name)} · ${money(x.price)}</button>`).join('');
+      .map((x) => `<button type="button" class="badge" data-goto="${x.slug}">${esc(x.name)} · ${packPrice(x)}</button>`).join('');
   }
 
   /* ---------- Precio ---------- */
@@ -97,10 +104,11 @@ export function init() {
     const s = chosen.size;
     const count = picker.photos.length;
     const qty = picker.photos.reduce((sum, p) => sum + p.qty, 0);
-    const inCart = getCart().items.filter((i) => i.slug === s.slug && i.id !== editId).reduce((sum, i) => sum + itemQty(i), 0);
+    const inCart = getCart().items.filter((i) => i.slug === s.slug && i.paper === chosen.paper && i.id !== editId).reduce((sum, i) => sum + itemQty(i), 0);
     const tier = hasTiers() ? tierFor(qty + inCart, shop.tiers) : null;
     const gross = qty * s.price;
     const discount = Math.round(gross * (tier?.percent || 0) / 100);
+    const missing = (s.pack - qty % s.pack) % s.pack;   // para completar de a 2 o de a 4
 
     $('#photo-count').textContent = count ? plural(count, 'foto', 'fotos') : '';
     $('#dropzone').classList.toggle('compact', count > 0);
@@ -111,10 +119,11 @@ export function init() {
     $('#buy-sum').innerHTML = qty ? `
       <div class="r"><span>${plural(qty, 'copia', 'copias')} × ${money(s.price)}</span><span>${money(gross)}</span></div>
       ${discount ? `<div class="r saving"><span>Descuento ${tier.percent}%</span><span>- ${money(discount)}</span></div>` : ''}
-      <div class="r total"><span>Total</span><span>${money(gross - discount)}</span></div>`
+      <div class="r total"><span>Total</span><span>${money(gross - discount)}</span></div>
+      ${missing ? `<p class="pack-note">${icon('info')}Se venden de a ${s.pack}: sumá ${plural(missing, 'copia', 'copias')} más.</p>` : ''}`
       : '<p class="muted">Subí al menos una foto para ver el precio.</p>';
 
-    $('#add-btn').disabled = !picker.isReady;
+    $('#add-btn').disabled = !picker.isReady || missing > 0;
     $('#add-btn span').textContent = picker.isUploading ? 'Subiendo fotos' : editing ? 'Guardar cambios' : 'Agregar al carrito';
   }
 
@@ -122,7 +131,7 @@ export function init() {
     const { tiers } = shop;
     const top = tiers.at(-1).min;
     const next = nextTier(total, tiers);
-    $('#disc-sub').textContent = `Se aplica solo según cuántas copias de ${chosen.size.name} pidas.`;
+    $('#disc-sub').textContent = `Se aplica solo, por copias ${chosen.size.name} en el mismo papel.`;
     $('#ladder').innerHTML = `<div class="dt-bar"><span class="dt-fill" style="width:${Math.min(total, top) / top * 100}%"></span></div>`
       + tiers.map((t) => `<span class="dt-mark${total >= t.min ? ' on' : ''}" style="left:${t.min / top * 100}%"><b>${t.percent}%</b><i class="dt-dot"></i><small>${t.min}+</small></span>`).join('');
     const have = `Llevás <b>${plural(total, 'copia', 'copias')}</b>${inCart ? ` (${inCart} ya en tu carrito)` : ''}.`;
@@ -141,7 +150,7 @@ export function init() {
   }
 
   $('#size-chips').innerHTML = sizes.map((s) => `
-    <label class="size-chip"><input type="radio" name="size" value="${s.slug}"><strong>${esc(s.name)}</strong><span>${money(s.price)}</span></label>`).join('');
+    <label class="size-chip"><input type="radio" name="size" value="${s.slug}"><strong>${esc(s.name)}</strong><span>${packPrice(s)}</span></label>`).join('');
 
   form.addEventListener('change', (e) => {
     if (e.target.name === 'size') { selectSize(e.target.value); return; }
@@ -160,7 +169,7 @@ export function init() {
 
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (!picker.isReady) return;
+    if ($('#add-btn').disabled) return;
     const cart = getCart();
     const item = {
       id: editing?.id ?? newItemId(),

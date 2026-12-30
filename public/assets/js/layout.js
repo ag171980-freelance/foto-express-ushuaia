@@ -2,21 +2,38 @@
 import { updateBadge } from './cart.js';
 import { $, $$, icon, prefersReduced, toast, togglePanel } from './core/dom.js';
 import { shop } from './core/shop.js';
+import { initAccordions } from './core/slide.js';
 import { local } from './core/storage.js';
 import { initStoreClosed } from './store-closed.js';
 
 function initTheme() {
   const button = $('#theme-toggle');
   const root = document.documentElement;
-  const paint = () => { button.innerHTML = icon(root.dataset.theme === 'dark' ? 'sun' : 'moon'); };
+  // Ícono y texto muestran el modo al que se pasa con el click.
+  const paint = () => {
+    const [glyph, mode] = root.dataset.theme === 'dark' ? ['sun', 'Modo claro'] : ['moon', 'Modo oscuro'];
+    button.innerHTML = `${icon(glyph)}<span class="theme-label"><span>${mode}</span></span>`;
+    button.setAttribute('aria-label', `Cambiar a ${mode}`);
+  };
+  // Con el mouse encima se abre y muestra el texto. El fundido del cambio de tema tapa la página
+  // un momento y el navegador cree que el mouse salió: ese aviso se ignora.
+  let fading = false;
+  const open = (on) => button.classList.toggle('is-open', on);
+  button.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') open(true); });
+  button.addEventListener('pointerleave', () => { if (!fading) open(false); });
   button.addEventListener('click', () => {
     const change = () => {
       root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
       local.set('theme', root.dataset.theme);
       paint();
     };
-    if (document.startViewTransition && !prefersReduced()) document.startViewTransition(change);
-    else change();
+    if (document.startViewTransition && !prefersReduced()) {
+      fading = true;
+      document.startViewTransition(change).finished.finally(() => {
+        fading = false;
+        document.addEventListener('pointermove', (e) => { if (!button.contains(e.target)) open(false); }, { once: true });
+      });
+    } else change();
   });
   paint();
 }
@@ -87,34 +104,6 @@ function initReveal() {
     observer.unobserve(entry.target);
   }), { threshold: 0.05, rootMargin: '0px 0px -40px 0px' });
   elements.forEach((el) => observer.observe(el));
-}
-
-/** Preguntas frecuentes: abre y cierra con animación. */
-function initAccordions() {
-  $$('.faq-list details').forEach((details) => {
-    const body = $('.faq-body', details);
-    $('summary', details).addEventListener('click', (e) => {
-      if (prefersReduced()) return;
-      e.preventDefault();
-      if (details.dataset.animating) return;
-      const closing = details.open;
-      details.dataset.animating = '1';
-      details.open = true;
-      details.classList.toggle('is-closing', closing);
-      const shown = { height: body.offsetHeight + 'px', paddingBottom: getComputedStyle(body).paddingBottom, opacity: 1 };
-      const hidden = { height: '0px', paddingBottom: '0px', opacity: 0 };
-      body.style.overflow = 'hidden';
-      const animation = body.animate(closing ? [shown, hidden] : [hidden, shown],
-        { duration: closing ? 280 : 340, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'forwards' });
-      animation.onfinish = () => {
-        if (closing) details.open = false;
-        animation.cancel();
-        details.classList.remove('is-closing');
-        body.style.overflow = '';
-        delete details.dataset.animating;
-      };
-    });
-  });
 }
 
 /** Botones de copiar (datos bancarios) y de ver la contraseña. */

@@ -98,7 +98,7 @@ $field = fn (string $name, string $label, string $attrs, array $extra = []): str
       <aside class="ct-aside note taped reveal d1" aria-labelledby="ct-aside-title">
         <h3 class="hand" id="ct-aside-title">Quizás ya está respondido</h3>
         <ul class="ct-links">
-          <?php foreach ([['/ayuda#como-pedir', 'Cómo hacer un pedido'], ['/ayuda#resolucion', 'Hasta qué tamaño podés imprimir'], ['/envios#domicilio', 'Costos de envío'], ['/envios#devoluciones', 'Si algo llega mal']] as [$path, $label]): ?>
+          <?php foreach ([['/ayuda#como-pedir', 'Cómo hacer un pedido'], ['/ayuda#resolucion', 'Hasta qué tamaño podés imprimir'], ['/envios#tiempos', 'Cuándo están listas'], ['/envios#devoluciones', 'Si algo no salió bien']] as [$path, $label]): ?>
             <li><a href="<?= url($path) ?>"><span><?= $label ?></span><?= icon('arrow-right') ?></a></li>
           <?php endforeach ?>
         </ul>

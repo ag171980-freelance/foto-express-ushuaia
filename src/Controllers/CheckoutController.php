@@ -74,6 +74,7 @@ final class CheckoutController
         return Response::html($this->view->render('shop/order', [
             'title' => "Pedido {$order['number']}",
             'page' => 'order',
+            'minimalHeader' => true,
             'noIndex' => true,
             'order' => $order,
             'isNew' => $isNew,

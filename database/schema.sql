@@ -58,6 +58,8 @@ CREATE TABLE categories (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- kind: 'print' es un tamaño de copia (usa el configurador de /revelar); 'item' es el resto.
+-- window_*: tamaño de la imagen en las fotos con marco (Polaroid, Fuji Instant); 0 es sin marco.
+-- pack_size: se vende de a esa cantidad de copias; price es siempre el de una copia.
 -- photo_mode: 'none' no lleva fotos; 'each' una foto por unidad; 'fixed' lleva photos_per_unit.
 CREATE TABLE products (
   id                  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -76,8 +78,10 @@ CREATE TABLE products (
   option_label        VARCHAR(40) NOT NULL DEFAULT '',
   width_cm            DECIMAL(5,1) NOT NULL DEFAULT 0,
   height_cm           DECIMAL(5,1) NOT NULL DEFAULT 0,
-  is_polaroid         TINYINT(1) NOT NULL DEFAULT 0,
-  is_matte_only       TINYINT(1) NOT NULL DEFAULT 0,
+  window_width_cm     DECIMAL(5,1) NOT NULL DEFAULT 0,
+  window_height_cm    DECIMAL(5,1) NOT NULL DEFAULT 0,
+  pack_size           TINYINT UNSIGNED NOT NULL DEFAULT 1,
+  is_lustre_only      TINYINT(1) NOT NULL DEFAULT 0,
   has_volume_discount TINYINT(1) NOT NULL DEFAULT 0,
   created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (category_id) REFERENCES categories (id)
@@ -155,7 +159,7 @@ CREATE TABLE orders (
   token              CHAR(32) NOT NULL UNIQUE,
   customer_id        INT UNSIGNED NULL,
   status             ENUM('pago','produccion','listo','enviado','entregado','cancelado') NOT NULL,
-  payment_method     ENUM('transferencia','efectivo','mercadopago') NOT NULL,
+  payment_method     ENUM('transferencia','local','mercadopago') NOT NULL,
   first_name         VARCHAR(80)  NOT NULL,
   last_name          VARCHAR(80)  NOT NULL,
   dni                VARCHAR(8)   NOT NULL,

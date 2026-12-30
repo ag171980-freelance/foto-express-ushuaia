@@ -36,8 +36,8 @@ final class ShopController
         $popular = $prints;
         usort($popular, static fn ($a, $b) => $a['position'] <=> $b['position']);
         return $this->page('shop/home', [
-            'title' => 'Revelado de fotos en ' . setting('city'),
-            'description' => 'Subí tus fotos, elegí el tamaño y retiralas en el local o recibilas en tu casa. Revelado en papel fotográfico brillo o mate.',
+            'title' => 'Impresión de fotos en ' . setting('city'),
+            'description' => 'Subí tus fotos, elegí el tamaño y retiralas en nuestra sucursal. Impresas en minutos en papel fotográfico, brillo o lustre.',
             'page' => 'home',
             'featured' => array_slice($popular, 0, 3),
             'hasPrints' => $prints !== [],
@@ -110,6 +110,7 @@ final class ShopController
             'lead' => $description[0] ?? '',
             'details' => array_slice($description, 1),
             'related' => array_slice($related, 0, 4),
+            'tiers' => $this->sales->volumeDiscounts(),
             'maxPercent' => $this->sales->maxVolumePercent(),
             'currentCategory' => $product['category_slug'],
         ]);
@@ -118,11 +119,11 @@ final class ShopController
     public function shipping(): Response
     {
         return $this->page('shop/shipping', [
-            'title' => 'Envíos y retiro',
+            'title' => has_shipping() ? 'Envíos y retiro' : 'Retiro en sucursal',
             'description' => (string) setting('shipping_lead'),
             'page' => 'shipping',
             'zones' => $this->sales->shippingZones(),
-            'readyTimes' => $this->readyTimes(),
+            'readyTimes' => $this->pairs((string) setting('ready_times')),
         ], full: false);
     }
 
@@ -130,23 +131,17 @@ final class ShopController
     {
         return $this->page('shop/help', [
             'title' => 'Ayuda',
-            'description' => 'Cómo pedir, cómo mandarnos tus fotos, pagos, envíos y calidad de impresión.',
+            'description' => 'Cómo pedir, cómo mandarnos tus fotos, pagos, retiro y calidad de impresión.',
             'page' => 'help',
             'faqs' => $this->content->faqs(),
         ], full: false);
     }
 
-    /** @return array<int, string[]> Productos agrupados por horas de producción. */
-    private function readyTimes(): array
+    /** @return array<array{0: string, 1: string}> Líneas del tipo «1 hora: Más de 50 fotos». */
+    private function pairs(string $text): array
     {
-        $times = [];
-        foreach ($this->products->active() as $product) {
-            if ($product['ready_hours'] > 0) {
-                $times[(int) $product['ready_hours']][] = $product['title'];
-            }
-        }
-        ksort($times);
-        return $times;
+        $pairs = array_map(static fn ($line) => array_map('trim', explode(':', $line, 2)), explode("\n", $text));
+        return array_values(array_filter($pairs, static fn ($pair) => count($pair) === 2));
     }
 
     private function page(string $template, array $data, bool $full = true): Response

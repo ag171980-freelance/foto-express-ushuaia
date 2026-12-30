@@ -1,15 +1,15 @@
 <?php
-/** @var array $bank @var array $errors @var bool $hasAccount @var bool $transfer @var bool $cash */
+/** @var array $bank @var array $errors @var bool $hasAccount @var bool $transfer @var bool $store */
 $needsAccount = $transfer && !$hasAccount;
 $methods = [
     ['id' => 'mercadopago', 'name' => 'Mercado Pago', 'on' => false, 'state' => 'Sin conectar', 'detail' => true, 'ready' => false],
     ['id' => 'transferencia', 'name' => 'Transferencia', 'on' => $transfer, 'state' => $needsAccount ? 'Faltan los datos de la cuenta' : ($transfer ? 'Activo' : 'Desactivado'), 'detail' => true, 'ready' => true],
-    ['id' => 'efectivo', 'name' => 'Efectivo', 'on' => $cash, 'state' => $cash ? 'Activo, al retirar en el local' : 'Desactivado', 'detail' => false, 'ready' => true],
+    ['id' => 'local', 'name' => 'Pago en sucursal', 'on' => $store, 'state' => $store ? 'Activo, en efectivo o con tarjeta' : 'Desactivado', 'detail' => false, 'ready' => true],
 ];
 $icons = [
     'mercadopago' => '<img src="' . asset('assets/icons/mp.svg') . '" alt="" width="34" height="32">',
     'transferencia' => icon('bank'),
-    'efectivo' => icon('money'),
+    'local' => icon('storefront'),
 ];
 $open = $errors ? 'transferencia' : '';
 ?>
@@ -17,7 +17,7 @@ $open = $errors ? 'transferencia' : '';
   <div><h1>Métodos de pago</h1><p class="muted">Lo que actives aparece como opción al confirmar la compra.</p></div>
 </div>
 
-<p class="admin-flash is-error" id="pay-none" role="status"<?= $transfer || $cash ? ' hidden' : '' ?>>No hay ningún método activo: nadie puede terminar una compra.</p>
+<p class="admin-flash is-error" id="pay-none" role="status"<?= $transfer || $store ? ' hidden' : '' ?>>No hay ningún método activo: nadie puede terminar una compra.</p>
 
 <div class="pay-methods">
   <?php foreach ($methods as $m): ?>
@@ -49,7 +49,7 @@ $open = $errors ? 'transferencia' : '';
     <div><form class="panel admin-form" method="post" action="<?= url('/admin/pagos/transferencia') ?>">
       <?= csrf_field() ?>
       <div><h3>Datos de la cuenta</h3><p class="muted">El cliente los ve al confirmar un pedido por transferencia.</p></div>
-      <div class="form-grid two">
+      <div class="admin-fields is-four">
         <?= $this->partial('partials/field', ['name' => 'bank_alias', 'label' => 'Alias', 'value' => $bank['bank_alias'], 'error' => $errors['bank_alias'] ?? '', 'attrs' => 'autocomplete="off" autocapitalize="off" spellcheck="false"']) ?>
         <?= $this->partial('partials/field', ['name' => 'bank_cbu', 'label' => 'CBU o CVU', 'value' => $bank['bank_cbu'], 'error' => $errors['bank_cbu'] ?? '', 'attrs' => 'inputmode="numeric" autocomplete="off"']) ?>
         <?= $this->partial('partials/field', ['name' => 'bank_name', 'label' => 'Banco', 'value' => $bank['bank_name']]) ?>

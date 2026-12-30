@@ -47,9 +47,13 @@ Para sumar un texto editable alcanza con agregarlo en `config/settings.php` y us
 
 **Fotos.** Se guardan en `storage/photos` y solo se ven desde el panel. Se borran cuando el dueño toca «Ya imprimí, borrar las fotos». Las de compras sin terminar se borran a los 7 días.
 
-**Ventas.** Un pedido cuenta como venta cuando se cobra (`orders.paid_at`): transferencia, al confirmar el pago en el panel; efectivo, al marcarlo como entregado. Los cancelados no cuentan.
+**Ventas.** Un pedido cuenta como venta cuando se cobra (`orders.paid_at`), al confirmar el pago en el panel. Recién ahí pasa a producción: el local imprime solo pedidos pagos. Los cancelados no cuentan.
 
-**Pagos.** Transferencia y efectivo al retirar. Se activan en el panel, en Métodos de pago (`src/Controllers/Admin/PaymentController.php`); las reglas de cada uno están en `src/Services/PaymentMethods.php`.
+**Tamaños.** El precio es siempre por copia. Los que se venden de a 2 o de a 4 llevan esa cantidad en «Se vende de a». Las fotos con marco (Polaroid, Fuji Instant) llevan además la medida de la imagen. El descuento por cantidad junta copias del mismo tamaño y papel, y en los productos con opciones, las de la misma opción.
+
+**Retiro y envíos.** Sin zonas de envío activas, solo se retira en la sucursal y la web no menciona envíos. Hoy están Tolhuin y Río Grande, por código postal; se cambian en el panel.
+
+**Pagos.** Transferencia, y efectivo o tarjeta en la sucursal. Se activan en el panel, en Métodos de pago (`src/Controllers/Admin/PaymentController.php`); las reglas de cada uno están en `src/Services/PaymentMethods.php`.
 
 **Pausa.** En Condiciones de venta se apagan los pedidos (por vacaciones, por ejemplo). La web se sigue viendo, muestra una ventana con el aviso y el servidor rechaza cualquier compra.
 
@@ -91,5 +95,5 @@ La limpieza de fotos vencidas corre sola una vez por día cuando se usa el panel
 ## Falta
 
 - Mercado Pago.
-- Andreani u otro correo. Hoy el precio de envío sale de la zona, por código postal.
-- Datos reales del local: ver `../datos-a-pedir.md`.
+- Andreani u otro correo. Hoy el precio del envío sale de la zona, por código postal.
+- Definir los precios que están en $0 (fotos carnet y envíos) y el resto de `preguntas-para-el-cliente.md`.

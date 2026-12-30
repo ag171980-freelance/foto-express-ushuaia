@@ -22,7 +22,7 @@ $item = static function (string $path, string $label, string $iconName, string $
   <header class="admin-top">
     <button class="icon-btn admin-menu" type="button" aria-expanded="false" aria-controls="admin-nav" aria-label="Menú"><?= icon('list') ?></button>
     <a class="brand" href="<?= url('/admin') ?>"><?= $this->partial('partials/brand') ?></a>
-    <a class="btn btn-ghost btn-sm" href="<?= url('/') ?>" target="_blank"><?= icon('arrow-square-out') ?><span>Ver <span class="wide-only">la web</span></span></a>
+    <a class="btn btn-ghost btn-sm" href="<?= url('/') ?>" target="_blank" aria-label="Ver la web"><?= icon('arrow-square-out') ?><span class="wide-only">Ver la web</span></a>
   </header>
   <div class="admin-body">
     <nav class="admin-nav" id="admin-nav" aria-label="Panel">

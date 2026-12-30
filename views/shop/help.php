@@ -10,11 +10,11 @@ $phone = (string) setting('phone');
     <div class="help-hero-copy">
       <?= $this->partial('partials/crumbs', ['items' => [['Ayuda', null]]]) ?>
       <h1>¿En qué te ayudamos?</h1>
-      <p class="lead">Cómo pedir, cómo mandarnos tus fotos, pagos, envíos y calidad de impresión.</p>
+      <p class="lead">Cómo pedir, cómo mandarnos tus fotos, pagos, retiro y calidad de impresión.</p>
       <form class="help-search" role="search" id="help-search">
         <label for="help-q" class="sr-only">Buscar en las preguntas frecuentes</label>
         <?= icon('magnifying-glass') ?>
-        <input class="input" id="help-q" type="search" placeholder="Envío, cupón, tamaño..." autocomplete="off">
+        <input class="input" id="help-q" type="search" placeholder="Papel, cupón, tamaño..." autocomplete="off">
       </form>
     </div>
     <aside class="help-contact" aria-labelledby="help-contact-title">
@@ -37,8 +37,8 @@ $phone = (string) setting('phone');
       <ol class="help-steps reveal d1">
         <li><?= icon('frame-corners') ?><strong>Elegí el tamaño</strong><span>10×15, 13×18, 15×21, ampliaciones grandes y más.</span></li>
         <li><?= icon('upload-simple') ?><strong>Subí tus fotos</strong><span>Arrastralas o elegilas de la galería. Podés cargar muchas a la vez.</span></li>
-        <li><?= icon('sliders-horizontal') ?><strong>Elegí papel y borde</strong><span>Brillo o mate, con borde blanco o sin borde.</span></li>
-        <li><?= icon('truck') ?><strong>Confirmá el pedido</strong><span>Con envío a domicilio o retiro sin cargo. Del resto nos ocupamos nosotros.</span></li>
+        <li><?= icon('sliders-horizontal') ?><strong>Elegí papel y borde</strong><span>Brillo o lustre, con borde blanco o sin borde.</span></li>
+        <li><?= icon('storefront') ?><strong>Pagalo y retiralo</strong><span>Lo imprimimos una vez abonado y te avisamos cuando está listo en la sucursal.</span></li>
       </ol>
     </div>
   </section>
@@ -81,7 +81,7 @@ $phone = (string) setting('phone');
           <li>Tocá la flecha verde para enviar.</li>
         </ol>
         <p class="send-note"><?= icon('info') ?>Si el botón HD aparece gris, la foto ya es chica y sirve hasta 13×18. Para la máxima calidad, mandala como Documento.</p>
-          <a class="btn btn-wa" href="<?= e(whatsapp_url('Hola, les mando fotos para revelar.')) ?>" target="_blank" rel="noopener"><i class="i-wa" aria-hidden="true"></i>WhatsApp</a>
+          <a class="btn btn-wa" href="<?= e(whatsapp_url('Hola, les mando fotos para imprimir.')) ?>" target="_blank" rel="noopener"><i class="i-wa" aria-hidden="true"></i>WhatsApp</a>
         </article>
         <?php foreach ([
             ['paper-plane-tilt', 'WeTransfer', 'Subilas en wetransfer.com y mandanos el enlace.'],
@@ -113,11 +113,11 @@ $phone = (string) setting('phone');
               <tr><th scope="row">Instagram<small>Cerca de 1,5 MP</small></th><td data-l="Excelente">10×15</td><td data-l="Muy buena">13×18</td></tr>
               <tr><th scope="row">WhatsApp común<small>Cerca de 2 MP</small></th><td data-l="Excelente">10×15</td><td data-l="Muy buena">13×18</td></tr>
               <tr><th scope="row">Facebook, subida en HD<small>Cerca de 3 MP</small></th><td data-l="Excelente">13×18</td><td data-l="Muy buena">15×21</td></tr>
-              <tr><th scope="row">WhatsApp HD<small>Cerca de 12 MP</small></th><td data-l="Excelente">30×45</td><td data-l="Muy buena">40×60</td></tr>
+              <tr><th scope="row">WhatsApp HD<small>Cerca de 12 MP</small></th><td data-l="Excelente">30×40</td><td data-l="Muy buena">40×60</td></tr>
               <tr class="res-group"><th colspan="3" scope="colgroup">Fotos sacadas con tu celular</th></tr>
-              <tr><th scope="row">Selfie de 8 a 10 MP<small>Moto G85, Pixel 9</small></th><td data-l="Excelente">20×30</td><td data-l="Muy buena">30×45</td></tr>
-              <tr><th scope="row">Cámara o selfie de 12 MP<small>Galaxy A56 y S25, Moto G85, Pixel 9, selfie de iPhone 16</small></th><td data-l="Excelente">30×45</td><td data-l="Muy buena">40×60</td></tr>
-              <tr><th scope="row">Cámara de 24 MP o más<small>iPhone 16 y 16 Pro</small></th><td data-l="Excelente" colspan="2" class="res-span">50×70 o más</td></tr>
+              <tr><th scope="row">Selfie de 8 a 10 MP<small>Moto G85, Pixel 9</small></th><td data-l="Excelente">20×30</td><td data-l="Muy buena">30×40</td></tr>
+              <tr><th scope="row">Cámara o selfie de 12 MP<small>Galaxy A56 y S25, Moto G85, Pixel 9, selfie de iPhone 16</small></th><td data-l="Excelente">30×40</td><td data-l="Muy buena">40×60</td></tr>
+              <tr><th scope="row">Cámara de 24 MP o más<small>iPhone 16 y 16 Pro</small></th><td data-l="Excelente" colspan="2" class="res-span">40×60</td></tr>
             </tbody>
           </table>
         </div>

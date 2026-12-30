@@ -100,8 +100,8 @@ $whatsapp = whatsapp_url($whatsappText, str_starts_with($phone, '54') ? $phone :
       <p><?= e(PaymentMethods::NAMES[$order['payment_method']]) ?></p>
       <?php if ($order['paid_at']): ?>
         <p class="muted">Cobrado el <?= date_es($order['paid_at'], true) ?>.</p>
-      <?php elseif ($order['payment_method'] === 'efectivo' && $order['state']->isOpen()): ?>
-        <p class="muted">Se cuenta como cobrado cuando lo marcás como entregado.</p>
+      <?php elseif ($order['payment_method'] === 'local' && $order['state']->isOpen()): ?>
+        <p class="muted">Paga en la sucursal. Confirmá el pago cuando lo cobres, así pasa a producción.</p>
       <?php endif ?>
       <?= $this->partial('partials/order-totals', ['order' => $order]) ?>
     </section>

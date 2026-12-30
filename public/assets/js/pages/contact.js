@@ -3,6 +3,7 @@ import { post } from '../core/api.js';
 import { $, toast } from '../core/dom.js';
 import { clearErrorsOnInput, isEmail, isPhone, showErrors, validate } from '../core/forms.js';
 import { whatsappUrl } from '../core/shop.js';
+import { slide } from '../core/slide.js';
 
 const RULES = {
   name: (v) => (v ? '' : 'Escribí tu nombre.'),
@@ -20,7 +21,7 @@ export function init() {
 
   clearErrorsOnInput(form);
   elements.reason.addEventListener('change', () => {
-    orderField.hidden = !elements.reason.selectedOptions[0].hasAttribute('data-order');
+    slide(orderField, elements.reason.selectedOptions[0].hasAttribute('data-order'));
   });
 
   form.addEventListener('submit', async (e) => {

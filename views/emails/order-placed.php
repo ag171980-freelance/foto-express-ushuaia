@@ -12,7 +12,7 @@ $isTransfer = $order['payment_method'] === 'transferencia';
     <?php endforeach ?>
   </p>
 <?php else: ?>
-  <p>Pagás <b><?= money((int) $order['total']) ?></b> en efectivo cuando lo retirás.</p>
+  <p>Pasá por <b><?= e(app(App\Services\Settings::class)->fullAddress()) ?></b> y aboná <b><?= money((int) $order['total']) ?></b> en efectivo, débito o crédito. Imprimimos tus fotos una vez abonadas.</p>
 <?php endif ?>
 <?= $this->partial('emails/_order', ['order' => $order]) ?>
 <p><a href="<?= e(absolute_url("/pedido/{$order['token']}")) ?>" style="color:#19171c;font-weight:bold">Ver mi pedido</a></p>

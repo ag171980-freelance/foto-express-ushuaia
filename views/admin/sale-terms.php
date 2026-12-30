@@ -20,6 +20,7 @@ $title = static fn (string $id, string $text): string => "<h2 id=\"t-$id\"><butt
 ?>
 <div class="admin-head"><h1>Condiciones de venta</h1></div>
 
+<div class="admin-terms">
 <section class="panel term" data-method="pedidos" aria-labelledby="t-pedidos">
   <div class="term-head">
     <div>
@@ -78,3 +79,4 @@ $title = static fn (string $id, string $text): string => "<h2 id=\"t-$id\"><butt
   </form></div>
   </div>
 </section>
+</div>

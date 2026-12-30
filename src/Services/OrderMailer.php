@@ -42,10 +42,11 @@ final class OrderMailer
         $place = $this->settings->fullAddress() . ', ' . lc_first((string) $this->settings->get('hours'));
         $total = money((int) $order['total']);
         return match ($status) {
-            OrderStatus::AwaitingPayment => "Tu pedido {$order['number']} está reservado. Para empezar a revelarlo falta la transferencia de $total.",
-            OrderStatus::InProduction => "Ya estamos revelando tu pedido {$order['number']}. Te avisamos cuando esté listo.",
-            OrderStatus::Ready => "Tu pedido {$order['number']} está listo. Podés retirarlo en $place. Traé tu DNI y el número de pedido."
-                . ($order['payment_method'] === 'efectivo' ? " Pagás $total al retirar." : ''),
+            OrderStatus::AwaitingPayment => $order['payment_method'] === 'local'
+                ? "Tu pedido {$order['number']} está reservado. Lo imprimimos una vez que abones $total en $place."
+                : "Tu pedido {$order['number']} está reservado. Para imprimirlo falta la transferencia de $total.",
+            OrderStatus::InProduction => "Ya estamos imprimiendo tu pedido {$order['number']}. Te avisamos cuando esté listo.",
+            OrderStatus::Ready => "Tu pedido {$order['number']} está listo. Podés retirarlo en $place. Traé tu DNI y el número de pedido.",
             OrderStatus::Shipped => "Tu pedido {$order['number']} está en camino a {$order['address']}, {$order['city']}.",
             OrderStatus::Delivered => "Gracias por tu compra. Si algo de tu pedido {$order['number']} no está bien, escribinos.",
             OrderStatus::Cancelled => "Tu pedido {$order['number']} quedó cancelado.",

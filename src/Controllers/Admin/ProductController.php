@@ -17,7 +17,7 @@ final class ProductController extends AdminController
     private const EMPTY_PRODUCT = [
         'id' => 0, 'category_id' => 0, 'kind' => 'item', 'slug' => '', 'name' => '', 'price' => '', 'description' => '', 'specs' => '',
         'ready_hours' => 24, 'position' => 0, 'is_active' => 1, 'photo_mode' => 'none', 'photos_per_unit' => 0, 'option_label' => 'Color',
-        'width_cm' => 0, 'height_cm' => 0, 'is_polaroid' => 0, 'is_matte_only' => 0, 'has_volume_discount' => 0,
+        'width_cm' => 0, 'height_cm' => 0, 'window_width_cm' => 0, 'window_height_cm' => 0, 'pack_size' => 1, 'is_lustre_only' => 0, 'has_volume_discount' => 0,
         'images' => [], 'options' => [],
     ];
 
@@ -130,17 +130,20 @@ final class ProductController extends AdminController
             'is_active' => (int) $request->inputBool('is_active'),
             'description' => str_replace("\r", '', $request->input('description')),
             'specs' => str_replace("\r", '', $request->input('specs')),
-            'is_polaroid' => 0, 'is_matte_only' => 0, 'has_volume_discount' => 0,
+            'window_width_cm' => 0, 'window_height_cm' => 0, 'pack_size' => 1, 'is_lustre_only' => 0,
+            'has_volume_discount' => (int) $request->inputBool('has_volume_discount'),
             'width_cm' => 0, 'height_cm' => 0, 'photos_per_unit' => 0, 'option_label' => '',
         ];
         if ($current['kind'] === 'print') {
+            $cm = static fn (string $key): float => max(0, (float) str_replace(',', '.', $request->input($key)));
             return [
                 'photo_mode' => 'each',
-                'width_cm' => (float) str_replace(',', '.', $request->input('width_cm')),
-                'height_cm' => (float) str_replace(',', '.', $request->input('height_cm')),
-                'is_polaroid' => (int) $request->inputBool('is_polaroid'),
-                'is_matte_only' => (int) $request->inputBool('is_matte_only'),
-                'has_volume_discount' => (int) $request->inputBool('has_volume_discount'),
+                'width_cm' => $cm('width_cm'),
+                'height_cm' => $cm('height_cm'),
+                'window_width_cm' => $cm('window_width_cm'),
+                'window_height_cm' => $cm('window_height_cm'),
+                'pack_size' => $request->inputInt('pack_size', 1),
+                'is_lustre_only' => (int) $request->inputBool('is_lustre_only'),
             ] + $data;
         }
         $mode = $request->input('photo_mode');
@@ -174,6 +177,9 @@ final class ProductController extends AdminController
             ->check('price', $data['price'] >= 0 && $data['price'] < 100_000_000, 'Escribí el precio, sin puntos ni centavos.')
             ->check('category_id', in_array($data['category_id'], array_map('intval', array_column($this->categories->all(), 'id')), true), 'Elegí la categoría.')
             ->check('width_cm', !$isPrint || ($data['width_cm'] > 0 && $data['height_cm'] > 0 && max($data['width_cm'], $data['height_cm']) < 1000), 'Escribí el ancho y el alto en centímetros.')
+            ->check('window_width_cm', ($data['window_width_cm'] > 0) === ($data['window_height_cm'] > 0)
+                && (!$data['window_width_cm'] || ($data['window_width_cm'] < $data['width_cm'] && $data['window_height_cm'] < $data['height_cm'])), 'Completá los dos lados de la imagen, más chicos que la foto. Sin marco, dejá 0.')
+            ->check('pack_size', $data['pack_size'] >= 1 && $data['pack_size'] <= 100, 'Escribí de a cuántas se vende. Si es de a una, 1.')
             ->check('photos_per_unit', $data['photo_mode'] !== 'fixed' || ($data['photos_per_unit'] >= 1 && $data['photos_per_unit'] <= 100), 'Escribí cuántas fotos lleva.')
             ->check('option_label', !$options || $data['option_label'] !== '', 'Escribí qué se elige: Color, Tamaño, etc.');
     }

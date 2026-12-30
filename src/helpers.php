@@ -6,6 +6,7 @@ declare(strict_types=1);
 use App\Core\Config;
 use App\Core\Container;
 use App\Core\Session;
+use App\Repositories\SalesRepository;
 use App\Services\Settings;
 
 /** Sin argumentos o con el contenedor: lo devuelve. Con una clase: devuelve su instancia. */
@@ -70,6 +71,13 @@ function setting(string $key): string|int|bool
 function money(int|float $amount): string
 {
     return "$\u{00A0}" . number_format((float) $amount, 0, ',', '.');
+}
+
+/** ¿Hay envíos a domicilio? Sin zonas activas solo se retira en la sucursal, y la web no los menciona. */
+function has_shipping(): bool
+{
+    static $has = null;
+    return $has ??= app(SalesRepository::class)->shippingZones() !== [];
 }
 
 function digits(string $value): string

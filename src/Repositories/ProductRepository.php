@@ -41,7 +41,7 @@ final class ProductRepository
     public function prints(): array
     {
         return $this->hydrate($this->db->all(
-            $this->select("p.is_active = 1 AND p.kind = 'print'", 'p.width_cm * p.height_cm, p.is_polaroid, p.id')
+            $this->select("p.is_active = 1 AND p.kind = 'print'", 'p.width_cm * p.height_cm, p.id')
         ));
     }
 
@@ -135,10 +135,16 @@ final class ProductRepository
             'images' => $images[$p['id']] ?? [],
             'options' => $options[$p['id']] ?? [],
             'image' => $images[$p['id']][0]['path'] ?? '',
-            'title' => $p['kind'] === 'print' ? "Revelado {$p['name']}" : $p['name'],
+            'title' => match (true) {
+                $p['kind'] !== 'print' => $p['name'],
+                $p['window_width_cm'] > 0 => "Foto tipo {$p['name']}",
+                default => "Foto {$p['name']}",
+            },
             'path' => ($p['kind'] === 'print' ? '/revelar/' : '/producto/') . $p['slug'],
             'width_cm' => (float) $p['width_cm'],
             'height_cm' => (float) $p['height_cm'],
+            'window_width_cm' => (float) $p['window_width_cm'],
+            'window_height_cm' => (float) $p['window_height_cm'],
         ] + $p, $products);
     }
 

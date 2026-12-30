@@ -13,7 +13,7 @@ $address = app(App\Services\Settings::class)->fullAddress();
       <p>
         <a class="f-link" href="<?= e(setting('maps_url')) ?>" target="_blank" rel="noopener"><i class="i-pin" aria-hidden="true"></i><span><?= e($address) ?></span></a><br>
         <?= e(setting('hours')) ?><br>
-        <a href="<?= url('/envios#retiro') ?>">Envíos y retiro</a>
+        <a href="<?= url('/envios#retiro') ?>"><?= has_shipping() ? 'Envíos y retiro' : 'Retiro en sucursal' ?></a>
       </p>
     </div>
     <div>

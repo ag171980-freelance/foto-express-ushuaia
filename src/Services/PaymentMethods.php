@@ -3,12 +3,13 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-/** Formas de pago. Mercado Pago se suma acá cuando esté la integración. */
+/** Formas de pago. Con todas, el pedido se imprime recién cuando está pago.
+    Mercado Pago se suma acá cuando esté la integración. */
 final class PaymentMethods
 {
     public const NAMES = [
         'transferencia' => 'Transferencia bancaria',
-        'efectivo' => 'Efectivo al retirar',
+        'local' => 'Efectivo o tarjeta en sucursal',
         'mercadopago' => 'Mercado Pago',
     ];
 
@@ -21,10 +22,10 @@ final class PaymentMethods
     {
         return array_values(array_filter([
             $this->settings->get('pay_transfer')
-                ? ['id' => 'transferencia', 'icon' => 'bank', 'name' => self::NAMES['transferencia'], 'detail' => 'Te damos los datos al confirmar.', 'pickupOnly' => false]
+                ? ['id' => 'transferencia', 'icon' => 'bank', 'name' => self::NAMES['transferencia'], 'detail' => 'Te damos los datos al confirmar. Las imprimimos cuando se acredita.', 'pickupOnly' => false]
                 : null,
-            $this->settings->get('pay_cash')
-                ? ['id' => 'efectivo', 'icon' => 'money', 'name' => self::NAMES['efectivo'], 'detail' => 'Pagás cuando buscás tus fotos.', 'pickupOnly' => true]
+            $this->settings->get('pay_store')
+                ? ['id' => 'local', 'icon' => 'storefront', 'name' => self::NAMES['local'], 'detail' => 'Efectivo, débito o crédito. Las imprimimos una vez abonadas.', 'pickupOnly' => true]
                 : null,
         ]));
     }
@@ -37,17 +38,5 @@ final class PaymentMethods
             }
         }
         return false;
-    }
-
-    /** ¿Pasar a ese estado significa que se cobró? El efectivo, al entregar; el resto, al confirmar el pago. */
-    public static function isCollectedAt(string $id, OrderStatus $status): bool
-    {
-        return $status === ($id === 'efectivo' ? OrderStatus::Delivered : OrderStatus::InProduction);
-    }
-
-    /** El efectivo se cobra al retirar, así que el pedido arranca directo. */
-    public function initialStatus(string $id): OrderStatus
-    {
-        return $id === 'efectivo' ? OrderStatus::InProduction : OrderStatus::AwaitingPayment;
     }
 }

@@ -3,7 +3,7 @@
 $customer = app(App\Services\CustomerAuth::class)->user();
 $categories = $minimal ? [] : app(App\Repositories\CategoryRepository::class)->all();
 $categories = array_filter($categories, static fn ($c) => $c['product_count'] > 0);
-$links = [['/#precios', 'Precios', ''], ['/envios', 'Envíos', 'shipping'], ['/ayuda', 'Ayuda', 'help'], ['/contacto', 'Contacto', 'contact']];
+$links = [['/#precios', 'Precios', ''], ['/envios', has_shipping() ? 'Envíos' : 'Retiro', 'shipping'], ['/ayuda', 'Ayuda', 'help'], ['/contacto', 'Contacto', 'contact']];
 $current = static fn (bool $is): string => $is ? ' aria-current="page"' : '';
 ?>
 <header class="site-header" id="site-header">
@@ -11,12 +11,13 @@ $current = static fn (bool $is): string => $is ? ' aria-current="page"' : '';
     <a class="brand" href="<?= url('/') ?>" aria-label="<?= e(setting('name')) ?>, inicio"><?= $this->partial('partials/brand') ?></a>
 
     <?php if ($minimal): ?>
-      <div class="header-secure"><?= icon('lock-simple') ?> <span>Compra segura</span></div>
+      <?php if ($page !== 'order'): ?><div class="header-secure"><?= icon('lock-simple') ?> <span>Compra segura</span></div><?php endif ?>
       <div class="header-actions">
         <button class="icon-btn" id="theme-toggle" type="button" aria-label="Cambiar entre modo claro y oscuro"><?= icon('moon') ?></button>
       </div>
     <?php else: ?>
       <nav class="main-nav" aria-label="Principal">
+        <?php if (count($categories) > 1): ?>
         <div class="nav-drop">
           <button class="nav-drop-btn" type="button" aria-expanded="false" aria-controls="nav-drop-panel"<?= $currentCategory ? ' data-current' : '' ?>>Productos<?= icon('caret-down') ?></button>
           <div class="nav-drop-panel" id="nav-drop-panel" hidden>
@@ -25,6 +26,9 @@ $current = static fn (bool $is): string => $is ? ' aria-current="page"' : '';
             <?php endforeach ?>
           </div>
         </div>
+        <?php else: foreach ($categories as $c): ?>
+          <a href="<?= url("/categoria/{$c['slug']}") ?>"<?= $current($c['slug'] === $currentCategory) ?>><?= e($c['name']) ?></a>
+        <?php endforeach; endif ?>
         <?php foreach ($links as [$href, $label, $id]): ?>
           <a href="<?= url($href) ?>"<?= $current($id !== '' && $id === $page) ?>><?= $label ?></a>
         <?php endforeach ?>
@@ -55,7 +59,7 @@ $current = static fn (bool $is): string => $is ? ' aria-current="page"' : '';
     <div class="mobile-nav" id="mobile-nav" hidden>
       <div class="container">
         <div class="mnav-group">
-          <span class="mnav-title">Productos</span>
+          <?php if (count($categories) > 1): ?><span class="mnav-title">Productos</span><?php endif ?>
           <?php foreach ($categories as $c): ?>
             <a href="<?= url("/categoria/{$c['slug']}") ?>"<?= $current($c['slug'] === $currentCategory) ?>><?= e($c['name']) ?></a>
           <?php endforeach ?>

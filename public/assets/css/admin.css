@@ -14,7 +14,7 @@
 .admin .panel-title { flex-wrap: wrap; }
 @media (max-width: 599px) { .wide-only { display: none; } }
 .admin-body { display: grid; }
-.admin-main { display: grid; gap: 20px; align-content: start; min-width: 0; max-width: 1180px; padding: 28px var(--gutter) 72px; }
+.admin-main { display: grid; gap: 20px; align-content: start; min-width: 0; max-width: 2400px; padding: 28px var(--gutter) 72px; container: panel / inline-size; }   /* las columnas de adentro dependen de este ancho, no del de la pantalla */
 .admin-main > * { min-width: 0; }
 .admin-main:focus { outline: 0; }
 /* Cambio de sección sin recargar (admin.js) */
@@ -42,6 +42,7 @@
   .admin-menu { display: none; }
   .admin-main { padding: 32px 36px 72px; }
 }
+@media (min-width: 1400px) { .admin { --nav-w: 272px; } }
 
 /* ---------- Partes comunes ---------- */
 .admin-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
@@ -67,10 +68,58 @@
 .admin-product { display: flex; align-items: center; gap: 12px; min-width: 220px; }
 .admin-product img { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; }
 
+/* En el celular cada fila es una ficha, sin arrastrar la tabla de costado */
+@container panel (max-width: 640px) {
+  .admin-table:is(.is-stack, .is-compact) :is(tbody, tr, td) { display: block; }
+  .admin-table:is(.is-stack, .is-compact) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .admin-table:is(.is-stack, .is-compact) tbody tr { padding: 14px 16px; }
+  .admin-table:is(.is-stack, .is-compact) tbody tr:first-child { border-top: 0; }
+  .admin-table:is(.is-stack, .is-compact) td { padding: 0; }
+  .admin-table.is-stack td[data-label] { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 16px; margin-top: 8px; text-align: right; white-space: normal; }
+  .admin-table.is-stack td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: .92rem; }
+  .admin-table.is-stack td[data-label] > * { grid-column: 2; justify-self: end; }
+  .admin-table.is-compact tr { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px 14px; }
+  .admin-table.is-compact td:first-child { grid-column: 1 / -1; }
+  .admin-product { min-width: 0; }
+  .admin-head .btn:not(.btn-sm) { flex: 1 0 auto; padding-inline: 14px; }
+  .admin-head > .admin-badges:has(.btn) { width: 100%; }
+}
+
 /* ---------- Formularios ---------- */
 .admin-form { display: grid; gap: 20px; }
-.admin-form.is-narrow { max-width: 700px; }
-.form-heading { margin-top: 8px; padding-top: 24px; border-top: 1px solid var(--line); }
+.admin-form > * { min-width: 0; }
+.admin-form.panel { align-content: start; }
+/* Campos en columnas. Si el último queda solo, ocupa toda la fila. */
+.admin-fields { display: grid; gap: 20px 18px; }
+.admin-fields > * { min-width: 0; }
+@container panel (min-width: 560px) {
+  .admin-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-fields > .is-wide, .admin-fields:not(.is-text) > :first-child:has(+ .is-wide), .admin-fields > :last-child:nth-child(odd):not(.is-image) { grid-column: 1 / -1; }
+}
+/* Tres fotos seguidas, en fila */
+@container panel ((min-width: 680px) and (max-width: 939.98px)) or (min-width: 1240px) {
+  .admin-fields:has(> .is-image:nth-last-child(3)):has(> .is-image:last-child) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .admin-fields:has(> .is-image:nth-last-child(3)):has(> .is-image:last-child) > .is-image { grid-column: span 2; }
+  .admin-fields:has(> .is-image:nth-last-child(3)) .admin-image { display: grid; gap: 10px; }
+  .admin-fields:has(> .is-image:nth-last-child(3)) .admin-image img { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+}
+@container panel (min-width: 860px) {
+  .admin-fields.is-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-fields.is-text { grid-template-columns: 2fr 1fr 1fr; }
+  .admin-fields:is(.is-three, .is-text) > :not(.is-wide):last-child:nth-child(odd) { grid-column: auto; }
+  .is-full > .admin-fields { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .is-full > .admin-fields > * { grid-column: auto !important; }
+}
+@container panel (min-width: 1100px) { .admin-fields.is-four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Desde una notebook chica: tarjetas de a dos. Hasta que entren cómodos, los campos de cada una van de a uno. */
+@container panel (min-width: 940px) {
+  .admin-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-sections > :is(.is-full, .admin-save) { grid-column: 1 / -1; }
+  .admin-sections > .is-tall { grid-row: span 2; }
+}
+@container panel (min-width: 940px) and (max-width: 1239.98px) {
+  .admin-sections > :not(.is-full) > .admin-fields, .term .form-grid.two { grid-template-columns: minmax(0, 1fr); }
+}
 .admin-form textarea.input { min-height: 0; font-family: inherit; font-size: 1rem; padding-block: 12px; line-height: 1.5; resize: vertical; }
 .admin-form input[type="file"] { padding: 10px; }
 .admin-form input[type="color"] { width: 90px; padding: 5px; cursor: pointer; }
@@ -99,14 +148,25 @@
 .admin-cols { display: grid; gap: 20px; align-items: start; }
 .admin-cols > * { display: grid; gap: 20px; min-width: 0; }
 .admin-cols section { display: grid; gap: 10px; }
-@media (min-width: 1100px) { .admin-cols { grid-template-columns: minmax(0, 1fr) 340px; } }
+.admin-cols.is-form section { gap: 20px; }
+@container panel (min-width: 820px) { .admin-cols:not(.is-form) { grid-template-columns: minmax(0, 1fr) 340px; } }
+@container panel (min-width: 940px) { .admin-cols.is-form { grid-template-columns: minmax(0, 1fr) minmax(360px, 34%); } }
+@container panel (min-width: 1400px) {
+  /* Pedido: los datos del cliente y el pago, uno al lado del otro */
+  .admin-cols:not(.is-form) { grid-template-columns: minmax(0, 1fr) 740px; }
+  .admin-cols > aside { grid-template-columns: 340px minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; }
+  .admin-cols > aside > .admin-totals { grid-area: 1 / 2 / span 3; }
+  .admin-photos { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+}
 .admin-item { display: grid; gap: 8px; padding-top: 16px; border-top: 1px solid var(--line); }
 .admin-item-head { display: flex; justify-content: space-between; gap: 1rem; font-weight: 700; }
 .admin-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px; margin: 6px 0; padding: 0; list-style: none; }
 .admin-photos li { display: grid; gap: 4px; font-size: .88rem; font-weight: 600; text-align: center; }
 .admin-photos img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 8px; background: var(--surface-2); }
 .admin-printed .btn { justify-self: start; }
-.admin-message { display: grid; gap: 10px; }
+.admin-messages { display: grid; gap: 20px; }
+@container panel (min-width: 940px) { .admin-messages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.admin-message { align-content: start; display: grid; gap: 10px; }
 .admin-message.is-read { opacity: .72; }
 
 /* ---------- Ventas ---------- */
@@ -125,7 +185,8 @@
 }
 .sales-cols { display: grid; gap: 20px; align-items: start; }
 .sales-cols > * { min-width: 0; }
-@media (min-width: 1100px) { .sales-cols { grid-template-columns: 3fr 2fr; } }
+@container panel (min-width: 820px) { .sales-cols { grid-template-columns: 3fr 2fr; } }
+@container panel (min-width: 1100px) { .sales-chart .chart { height: 280px; } }
 
 .sales-chart { display: grid; gap: 20px; }
 .sales-chart summary { width: max-content; font-weight: 600; cursor: pointer; }
@@ -137,6 +198,7 @@
 .chart-col:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .chart-bar { position: absolute; bottom: 0; left: 50%; width: min(24px, 100% - 2px); height: calc(var(--size) * 100%); min-height: 2px; transform: translateX(-50%); border-radius: 4px 4px 0 0; background: var(--ink); }
 .chart-label { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; }
+@container panel (max-width: 480px) { .chart-col:nth-child(even of :has(.chart-label)) .chart-label { display: none; } }
 .chart-tip { position: absolute; z-index: 1; top: 0; left: 100%; display: none; padding: 8px 12px; border-radius: 8px; background: var(--ink); color: #fff; white-space: nowrap; pointer-events: none; }
 .chart-tip b { display: block; font-size: 1rem; }
 .chart-col.is-right .chart-tip { left: auto; right: 100%; }
@@ -186,7 +248,12 @@
 }
 
 /* ---------- Condiciones de venta ---------- */
-.term { max-width: 700px; padding: 0; transition: border-color .25s, box-shadow .25s; }
+.admin-terms { display: grid; gap: 20px; align-items: start; }
+@container panel (min-width: 940px) {
+  .admin-terms { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-terms .term-head { min-height: 112px; }
+}
+.term { padding: 0; transition: border-color .25s, box-shadow .25s; }
 .term:has(.pay-open[aria-expanded="false"]):hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
 .term-head { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 22px; }
 .term-head > div { flex: 1; min-width: 0; }

@@ -24,7 +24,7 @@ $total = array_sum(array_column($categories, 'total_count'));
     <h2><?= e($category['name']) ?></h2>
     <?php if (!$items): ?><p class="muted">Sin productos. Mientras esté vacía, no aparece en el menú.</p><?php else: ?>
     <div class="table-wrap">
-      <table class="admin-table">
+      <table class="admin-table is-compact">
         <thead><tr><th>Producto</th><th class="num">Precio</th><th>En la tienda</th><th></th></tr></thead>
         <tbody>
           <?php foreach ($items as $p): ?>

@@ -13,7 +13,7 @@ use App\Repositories\SalesRepository;
 /** Convierte un carrito en un pedido. No confía en ningún precio que mande el navegador. */
 final class OrderService
 {
-    public const PAPERS = ['brillo' => 'Brillo', 'mate' => 'Mate'];
+    public const PAPERS = ['lustre' => 'Lustre', 'brillo' => 'Brillo'];
     public const BORDERS = ['sin' => 'Sin borde', 'con' => 'Con borde blanco'];
     private const MAX_COPIES = 999;
     private const MAX_LINES = 50;
@@ -66,7 +66,7 @@ final class OrderService
         $order = $buyer + [
             'token' => bin2hex(random_bytes(16)),
             'customer_id' => $customerId,
-            'status' => $this->payments->initialStatus($payment)->value,
+            'status' => OrderStatus::AwaitingPayment->value,
             'payment_method' => $payment,
             'is_pickup' => $delivery['is_pickup'],
             'shipping_name' => $delivery['name'],
@@ -94,7 +94,7 @@ final class OrderService
         $next = $order['state']->next((bool) $order['is_pickup']) ?? throw new HttpException(409, 'El pedido ya está terminado.');
         $this->db->transaction(function () use ($order, $next) {
             $this->orders->setStatus((int) $order['id'], $next);
-            if (PaymentMethods::isCollectedAt($order['payment_method'], $next)) {
+            if ($next === OrderStatus::InProduction) {   // se imprime recién cuando está pago
                 $this->orders->markPaid((int) $order['id']);
             }
         });
@@ -150,7 +150,7 @@ final class OrderService
         if ($zoneId === 'retiro') {
             return [
                 'is_pickup' => true,
-                'name' => 'Retiro en el local',
+                'name' => 'Retiro en sucursal',
                 'cost' => 0,
                 'zip' => '',
                 'is_urgent' => !empty($input['urgent']) && $this->settings->get('urgent_enabled'),
@@ -235,6 +235,7 @@ final class OrderService
 
         return [
             'product' => (int) $product['id'],
+            'group' => $product['id'] . '|' . ($product['kind'] === 'print' ? (string) ($item['paper'] ?? '') : ($option['label'] ?? '')),
             'name' => $product['title'],
             'details' => $product['kind'] === 'print' ? $this->printDetails($product, $item) : ($option['label'] ?? ''),
             'image' => $product['image'],
@@ -253,7 +254,11 @@ final class OrderService
             if (!$photos) {
                 throw new HttpException(422, "Faltan las fotos de {$product['title']}.");
             }
-            return [array_sum($photos), $photos];
+            $copies = array_sum($photos);
+            if ($copies % $product['pack_size'] !== 0) {
+                throw new HttpException(422, "{$product['title']} se vende de a {$product['pack_size']} copias. Volvé al carrito y ajustá la cantidad.");
+            }
+            return [$copies, $photos];
         }
         $qty = $this->quantity($requested);
         if ($product['photo_mode'] === 'fixed') {
@@ -290,9 +295,9 @@ final class OrderService
     {
         $paper = (string) ($item['paper'] ?? '');
         $border = (string) ($item['border'] ?? '');
-        if (!isset(self::PAPERS[$paper], self::BORDERS[$border]) || ($product['is_matte_only'] && $paper !== 'mate')) {
+        if (!isset(self::PAPERS[$paper], self::BORDERS[$border]) || ($product['is_lustre_only'] && $paper !== 'lustre')) {
             throw new HttpException(422, "Revisá el papel y el borde de {$product['title']}.");
         }
-        return self::PAPERS[$paper] . ', ' . ($product['is_polaroid'] ? 'marco Polaroid' : lc_first(self::BORDERS[$border]));
+        return self::PAPERS[$paper] . ', ' . ($product['window_width_cm'] > 0 ? 'con marco blanco' : lc_first(self::BORDERS[$border]));
     }
 }

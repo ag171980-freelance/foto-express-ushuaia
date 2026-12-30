@@ -19,7 +19,7 @@ function same(string $name, mixed $expected, mixed $actual): void
 
 $tiers = [['min_qty' => 50, 'percent' => 10], ['min_qty' => 100, 'percent' => 15], ['min_qty' => 200, 'percent' => 20]];
 $line = static fn (string $product, int $unit, int $qty, bool $discount = true): array
-    => ['product' => $product, 'unit' => $unit, 'qty' => $qty, 'hasVolumeDiscount' => $discount];
+    => ['group' => $product, 'unit' => $unit, 'qty' => $qty, 'hasVolumeDiscount' => $discount];
 
 /* ---------- Casos hechos a mano ---------- */
 $r = PriceCalculator::calculate([$line('a', 1000, 49)], $tiers, 8000);
@@ -48,11 +48,11 @@ for ($i = 0; $i < 3000; $i++) {
     }
     $cases[] = ['lines' => $lines, 'min' => mt_rand(0, 20000), 'coupon' => mt_rand(0, 40), 'shipping' => mt_rand(0, 9000), 'urgent' => mt_rand(0, 1) * 8000];
 }
-$script = 'import { calculate } from ' . json_encode('file://' . dirname(__DIR__) . '/public/assets/js/core/pricing.js') . ';
+$script = 'import { calculate } from ' . json_encode('data:text/javascript;base64,' . base64_encode((string) file_get_contents(dirname(__DIR__) . '/public/assets/js/core/pricing.js'))) . ';
     import { readFileSync } from "node:fs";
     const { cases, tiers } = JSON.parse(readFileSync(0));
     console.log(JSON.stringify(cases.map((c) => calculate(
-      c.lines.map((l) => ({ slug: l.product, unit: l.unit, qty: l.qty, discount: l.hasVolumeDiscount })),
+      c.lines.map((l) => ({ group: l.group, unit: l.unit, qty: l.qty, discount: l.hasVolumeDiscount })),
       { tiers: tiers.map((t) => ({ min: t.min_qty, percent: t.percent })), minOrder: c.min, couponPercent: c.coupon, shipping: c.shipping, urgent: c.urgent },
     ).total)));';
 $process = proc_open(['node', '--input-type=module', '-e', $script], [['pipe', 'r'], ['pipe', 'w'], STDERR], $pipes);

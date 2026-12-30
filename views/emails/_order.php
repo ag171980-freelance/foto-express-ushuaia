@@ -9,6 +9,6 @@ $discount = (int) $order['volume_discount'] + (int) $order['coupon_discount'];
   <?= $order['minimum_adjustment'] ? $row('Ajuste a compra mínima', money((int) $order['minimum_adjustment'])) : '' ?>
   <?= $order['urgent_cost'] ? $row('Retiro urgente', money((int) $order['urgent_cost'])) : '' ?>
   <?= $order['payment_fee'] ? $row('Comisión del medio de pago', money((int) $order['payment_fee'])) : '' ?>
-  <?= $row($order['shipping_name'], $order['shipping_cost'] ? money((int) $order['shipping_cost']) : 'Gratis') ?>
+  <?= $row($order['shipping_name'], $order['is_pickup'] ? '' : money((int) $order['shipping_cost'])) ?>
   <?= $row('Total', money((int) $order['total']), true) ?>
 </table>

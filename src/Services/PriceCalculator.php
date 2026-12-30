@@ -10,7 +10,7 @@ namespace App\Services;
 final class PriceCalculator
 {
     /**
-     * @param array[] $lines     Cada una con product (id), unit, qty y hasVolumeDiscount.
+     * @param array[] $lines     Cada una con group (tamaño y papel), unit, qty y hasVolumeDiscount.
      * @param array[] $discounts min_qty y percent, de menor a mayor.
      * @return array Líneas con su descuento, y los totales.
      */
@@ -23,14 +23,14 @@ final class PriceCalculator
         int $urgent = 0,
         int $feePercent = 0
     ): array {
-        // El descuento mira todas las copias del mismo tamaño, aunque estén en líneas distintas.
-        $qtyByProduct = [];
+        // El descuento mira todas las copias del mismo tamaño y papel, aunque estén en líneas distintas.
+        $qtyByGroup = [];
         foreach ($lines as $line) {
-            $qtyByProduct[$line['product']] = ($qtyByProduct[$line['product']] ?? 0) + $line['qty'];
+            $qtyByGroup[$line['group']] = ($qtyByGroup[$line['group']] ?? 0) + $line['qty'];
         }
 
         foreach ($lines as &$line) {
-            $percent = $line['hasVolumeDiscount'] ? self::percentFor($qtyByProduct[$line['product']], $discounts) : 0;
+            $percent = $line['hasVolumeDiscount'] ? self::percentFor($qtyByGroup[$line['group']], $discounts) : 0;
             $line['gross'] = $line['unit'] * $line['qty'];
             $line['discount'] = self::percentOf($line['gross'], $percent);
             $line['total'] = $line['gross'] - $line['discount'];

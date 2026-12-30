@@ -38,7 +38,7 @@ function markCurrent(url) {
     else link.removeAttribute('aria-current');
   });
   const tabs = $('.cat-tabs');
-  const tab = $('[aria-current]', tabs);
+  const tab = tabs && $('[aria-current]', tabs);   // con una sola categoría no hay pestañas
   if (tab) tabs.scrollTo({ left: tab.offsetLeft - tabs.offsetLeft - (tabs.clientWidth - tab.offsetWidth) / 2, behavior: scrollBehavior() });
 }
 
@@ -78,7 +78,7 @@ async function show(url) {
     results.animate([{ height: `${before}px`, overflow: 'clip' }, { height: `${results.offsetHeight}px`, overflow: 'clip' }],
       { duration: 400, easing: 'cubic-bezier(.16,1,.3,1)' });
   }
-  if ($('.cat-tabs').getBoundingClientRect().top < $('#site-header').offsetHeight) scrollTo({ top: 0, behavior: scrollBehavior() });
+  if ($('.cat-tabs, .cat-toolbar').getBoundingClientRect().top < $('#site-header').offsetHeight) scrollTo({ top: 0, behavior: scrollBehavior() });
 }
 
 export function init() {

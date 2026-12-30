@@ -60,16 +60,16 @@ $link = static fn (array $query): string => e(url('/admin/ventas?' . http_build_
   <section class="admin-block sales-list">
     <h2>Detalle</h2>
     <div class="table-wrap">
-      <table class="admin-table">
+      <table class="admin-table is-stack">
         <thead><tr><th>Pedido</th><th>Cobrado</th><th>Cliente</th><th>Forma de pago</th><th class="num">Total</th></tr></thead>
         <tbody>
           <?php foreach ($sales as $sale): ?>
             <tr>
               <td><a class="row-link" href="<?= url("/admin/pedidos/{$sale['id']}") ?>"><?= e($sale['number']) ?></a></td>
-              <td><?= date('d/m/Y H:i', strtotime($sale['paid_at'])) ?></td>
-              <td><?= e("{$sale['first_name']} {$sale['last_name']}") ?></td>
-              <td><?= e(PaymentMethods::NAMES[$sale['payment_method']]) ?></td>
-              <td class="num"><?= money((int) $sale['total']) ?></td>
+              <td data-label="Cobrado"><?= date('d/m/Y H:i', strtotime($sale['paid_at'])) ?></td>
+              <td data-label="Cliente"><?= e("{$sale['first_name']} {$sale['last_name']}") ?></td>
+              <td data-label="Forma de pago"><?= e(PaymentMethods::NAMES[$sale['payment_method']]) ?></td>
+              <td class="num" data-label="Total"><?= money((int) $sale['total']) ?></td>
             </tr>
           <?php endforeach ?>
         </tbody>

@@ -19,10 +19,12 @@ $options = [...$product['options'], ['label' => '', 'price' => null], ['label' =
   <?= csrf_field() ?>
   <input type="hidden" name="kind" value="<?= $product['kind'] ?>">
 
+  <div class="admin-cols is-form">
+  <div>
   <section class="panel admin-form">
-    <div class="form-grid two">
+    <div class="admin-fields is-three">
       <?= $input('name', $isPrint ? 'Medida' : 'Nombre', 'maxlength="120" required', $isPrint ? 'Por ejemplo: 10×15.' : '') ?>
-      <?= $input('price', 'Precio ($)', 'inputmode="numeric" required', 'Sin puntos ni centavos.') ?>
+      <?= $input('price', $isPrint ? 'Precio por copia ($)' : 'Precio ($)', 'inputmode="numeric" required', 'Sin puntos ni centavos.') ?>
       <div class="field">
         <label for="category_id">Categoría</label>
         <select class="select" id="category_id" name="category_id">
@@ -34,29 +36,24 @@ $options = [...$product['options'], ['label' => '', 'price' => null], ['label' =
       <?php if ($isPrint): ?>
         <?= $input('width_cm', 'Ancho (cm)', 'inputmode="decimal" required') ?>
         <?= $input('height_cm', 'Alto (cm)', 'inputmode="decimal" required') ?>
+        <?= $input('window_width_cm', 'Ancho de la imagen (cm)', 'inputmode="decimal"', 'Solo para fotos con marco, como las tipo Polaroid. 0 = sin marco.') ?>
+        <?= $input('window_height_cm', 'Alto de la imagen (cm)', 'inputmode="decimal"') ?>
+        <?= $input('pack_size', 'Se vende de a', 'inputmode="numeric"', '1 = se pueden pedir sueltas. Con 2, el cliente pide 2, 4, 6...') ?>
       <?php endif ?>
     </div>
     <div class="admin-checks">
       <?= $check('is_active', 'Mostrar en la tienda') ?>
+      <?= $check('has_volume_discount', 'Tiene descuento por cantidad') ?>
       <?php if ($isPrint): ?>
-        <?= $check('has_volume_discount', 'Tiene descuento por cantidad') ?>
-        <?= $check('is_matte_only', 'Solo en papel mate') ?>
-        <?= $check('is_polaroid', 'Con marco Polaroid') ?>
+        <?= $check('is_lustre_only', 'Solo en papel lustre') ?>
       <?php endif ?>
     </div>
-  </section>
-
-  <section class="panel admin-form">
-    <div class="field"><label for="description">Descripción</label><textarea class="input" id="description" name="description" rows="4"><?= e($product['description']) ?></textarea><span class="field-help"><?= $isPrint ? 'Vacío, se usa un texto general.' : 'La primera línea va arriba, junto al precio.' ?></span></div>
-    <?php if (!$isPrint): ?>
-      <div class="field"><label for="specs">Ficha</label><textarea class="input" id="specs" name="specs" rows="4" placeholder="Medida: 10 × 15 cm"><?= e($product['specs']) ?></textarea><span class="field-help">Un dato por línea, como «Medida: 10 × 15 cm».</span></div>
-    <?php endif ?>
   </section>
 
   <?php if (!$isPrint): ?>
   <section class="panel admin-form">
     <h2>Fotos del cliente</h2>
-    <div class="form-grid two">
+    <div class="admin-fields">
       <div class="field">
         <label for="photo_mode">¿Lleva fotos?</label>
         <select class="select" id="photo_mode" name="photo_mode">
@@ -82,6 +79,15 @@ $options = [...$product['options'], ['label' => '', 'price' => null], ['label' =
     <div><button class="link-btn" type="button" id="add-option">Agregar otra opción</button></div>
   </section>
   <?php endif ?>
+  </div>
+
+  <div>
+  <section class="panel admin-form">
+    <div class="field"><label for="description">Descripción</label><textarea class="input" id="description" name="description" rows="4"><?= e($product['description']) ?></textarea><span class="field-help"><?= $isPrint ? 'Vacío, se usa un texto general.' : 'La primera línea va arriba, junto al precio.' ?></span></div>
+    <?php if (!$isPrint): ?>
+      <div class="field"><label for="specs">Ficha</label><textarea class="input" id="specs" name="specs" rows="4" placeholder="Medida: 10 × 15 cm"><?= e($product['specs']) ?></textarea><span class="field-help">Un dato por línea, como «Medida: 10 × 15 cm».</span></div>
+    <?php endif ?>
+  </section>
 
   <section class="panel admin-form">
     <h2>Imágenes</h2>
@@ -94,6 +100,8 @@ $options = [...$product['options'], ['label' => '', 'price' => null], ['label' =
     <?php endif ?>
     <div class="field"><label for="images">Agregar imágenes</label><input class="input" id="images" type="file" name="images[]" accept="image/jpeg,image/png,image/webp" multiple><span class="field-help">JPG, PNG o WebP, conviene cuadradas. La primera es la que se ve en los listados.</span><?= $error('images') ?></div>
   </section>
+  </div>
+  </div>
 
   <div class="admin-save"><button class="btn btn-primary" type="submit">Guardar</button></div>
 </form>

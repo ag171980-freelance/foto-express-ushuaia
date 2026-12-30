@@ -4,7 +4,8 @@ $address = app(App\Services\Settings::class)->fullAddress();
 $hours = 'de ' . lc_first((string) setting('hours'));
 $heroTitle = preg_replace('/\*([^*]+)\*/', '<span class="marker">$1</span>', e(setting('home_title')));
 $bestPrice = static fn (array $p): int => (int) round($p['price'] * (1 - ($p['has_volume_discount'] ? $maxPercent : 0) / 100));
-$samples = ['1011', '1035', '1062'];
+$samples = ['arbol-viento', 'flores', 'atardecer'];
+$firstTier = $tiers[0] ?? null;
 $payments = app(App\Services\PaymentMethods::class)->available();
 ?>
 <main>
@@ -29,15 +30,15 @@ $payments = app(App\Services\PaymentMethods::class)->available();
   <section class="trust" aria-label="Por qué elegirnos">
     <div class="container trust-row">
       <?php if (setting('trust_title')): ?>
-        <div class="trust-item"><?= icon('flask') ?><div><strong><?= e(setting('trust_title')) ?></strong><span><?= e(setting('trust_text')) ?></span></div></div>
+        <div class="trust-item"><?= icon('shield-check') ?><div><strong><?= e(setting('trust_title')) ?></strong><span><?= e(setting('trust_text')) ?></span></div></div>
       <?php endif ?>
       <?php if ($maxPercent): ?>
-        <div class="trust-item"><?= icon('tag') ?><div><strong>Hasta <?= $maxPercent ?>% menos</strong><span>Por cantidad de copias</span></div></div>
+        <div class="trust-item"><?= icon('tag') ?><div><strong>Hasta <?= $maxPercent ?>% menos</strong><span>Copiando <?= (int) $firstTier['min_qty'] ?> fotos o más de un mismo tamaño</span></div></div>
       <?php endif ?>
-      <?php if ($zones): ?>
-        <div class="trust-item"><?= icon('truck') ?><div><strong>Envío a domicilio</strong><span>Precio según tu código postal</span></div></div>
+      <?php if (setting('trust2_title')): ?>
+        <div class="trust-item"><?= icon('identification-card') ?><div><strong><?= e(setting('trust2_title')) ?></strong><span><?= e(setting('trust2_text')) ?></span></div></div>
       <?php endif ?>
-      <div class="trust-item"><?= icon('storefront') ?><div><strong>Retiro sin cargo</strong><span><?= e($address) ?></span></div></div>
+      <div class="trust-item"><?= icon('storefront') ?><div><strong>Retiro en sucursal</strong><span><?= e($address) ?></span></div></div>
     </div>
   </section>
 
@@ -46,7 +47,7 @@ $payments = app(App\Services\PaymentMethods::class)->available();
     <div class="container">
       <div class="section-head reveal">
         <h2 class="h-section">Los tamaños que más se piden</h2>
-        <?php if ($maxPercent): ?><p class="lead">El precio baja solo cuando pedís muchas copias del mismo tamaño.</p><?php endif ?>
+        <?php if ($maxPercent): ?><p class="lead">Desde <?= (int) $firstTier['min_qty'] ?> copias del mismo tamaño y papel pagás <?= (int) $firstTier['percent'] ?>% menos.</p><?php endif ?>
       </div>
       <div class="featured">
         <?php foreach ($featured as $i => $p): ?>
@@ -59,7 +60,7 @@ $payments = app(App\Services\PaymentMethods::class)->available();
               <div>
                 <?php if ($i === 0): ?><span class="badge badge-ink">El más pedido</span><?php endif ?>
                 <h3><?= e($p['title']) ?></h3>
-                <p>Listo en <?= (int) $p['ready_hours'] ?> hs.</p>
+                <p>Papel <?= $p['is_lustre_only'] ? 'lustre' : 'brillo o lustre' ?></p>
               </div>
               <div>
                 <div class="price"><?= money((int) $p['price']) ?> <small>c/u</small></div>
@@ -84,7 +85,7 @@ $payments = app(App\Services\PaymentMethods::class)->available();
         <div class="size-list" role="group" aria-label="Tamaños" id="size-list"></div>
         <div class="size-stage" id="size-stage">
           <div class="size-ref" id="size-ref"><span class="size-cap">10×15</span></div>
-          <div class="size-print" id="size-print"><img src="<?= asset('assets/img/fotos/1016.jpg') ?>" alt="" loading="lazy"><span class="size-cap" id="size-print-cap"></span></div>
+          <div class="size-print" id="size-print"><img src="<?= asset('assets/img/fotos/lago-escondido.jpg') ?>" alt="" loading="lazy"><span class="size-cap" id="size-print-cap"></span></div>
         </div>
         <div class="size-info" id="size-info" aria-live="polite"></div>
       </div>
@@ -102,8 +103,10 @@ $payments = app(App\Services\PaymentMethods::class)->available();
       <ol class="how-steps">
         <?php foreach ([
             ['images', 'Subí tus fotos', 'Elegilas de la galería del celular o de la compu. Podés subir muchas juntas.'],
-            ['sliders-horizontal', 'Elegí tamaño, papel y borde', 'Brillo o mate, con o sin borde blanco. Ves el precio final antes de pagar.'],
-            ['package', 'Recibilas o retiralas', $zones ? 'Te las llevamos a tu casa o las buscás por el local.' : 'Te avisamos cuando están listas y las buscás por el local.'],
+            ['sliders-horizontal', 'Elegí tamaño, papel y borde', 'Brillo o lustre, con o sin borde blanco. Ves el precio final antes de pagar.'],
+            $zones
+                ? ['package', 'Retiralas o recibilas', 'En nuestra sucursal, o con envío a ' . e(implode(' y ', array_column($zones, 'name'))) . '.']
+                : ['storefront', 'Retiralas en sucursal', 'Te avisamos cuando estén listas.'],
         ] as $i => [$iconName, $heading, $text]): ?>
           <li class="how-step reveal d<?= $i ?>">
             <span class="how-icon"><?= icon($iconName) ?></span>
@@ -142,13 +145,13 @@ $payments = app(App\Services\PaymentMethods::class)->available();
 
   <section class="section section-flush" id="envios">
     <div class="container">
-      <div class="section-head reveal"><h2 class="h-section">Descuentos, envíos y formas de pago</h2></div>
+      <div class="section-head reveal"><h2 class="h-section"><?= $zones ? 'Descuentos, envíos y formas de pago' : 'Descuentos y formas de pago' ?></h2></div>
       <div class="bento">
         <?php if ($tiers): ?>
         <div class="tile tile-disc reveal">
           <div>
             <h3>Más copias, menos precio por foto</h3>
-            <p>Se aplica solo en el carrito, para fotos del mismo tamaño.</p>
+            <p>Para fotos del mismo tamaño y papel. Se aplica solo en el carrito.</p>
           </div>
           <div class="disc-tiers">
             <?php foreach ($tiers as $t): ?><div><b><?= (int) $t['percent'] ?>%</b><span>desde <?= (int) $t['min_qty'] ?> fotos</span></div><?php endforeach ?>
@@ -159,13 +162,19 @@ $payments = app(App\Services\PaymentMethods::class)->available();
         <div class="tile tile-urgent reveal d1">
           <?= icon('lightning') ?>
           <div class="big"><?= e(setting('urgent_time')) ?></div>
-          <div><h3>Retiro urgente</h3><p>Pasás a buscarlo por el local, por <mark class="hl"><?= money((int) setting('urgent_price')) ?> extra</mark>.</p></div>
+          <div><h3>Retiro urgente</h3><p>Pasás a buscarlo por la sucursal, por <mark class="hl"><?= money((int) setting('urgent_price')) ?> extra</mark>.</p></div>
+        </div>
+        <?php else: ?>
+        <div class="tile tile-urgent tile-ready reveal d1">
+          <?= icon('bell-ringing') ?>
+          <h3 class="big">Te avisamos cuando estén listas</h3>
+          <?php if (setting('ready_text')): ?><p><?= e(setting('ready_text')) ?>.</p><?php endif ?>
         </div>
         <?php endif ?>
         <?php if ($zones): ?>
         <div class="tile reveal">
           <span class="tile-icon"><?= icon('truck') ?></span>
-          <h3>Envío a domicilio</h3>
+          <h3>Envíos</h3>
           <ul class="ship-list">
             <?php foreach (array_slice($zones, 0, 4) as $z): ?><li><span><?= e($z['name']) ?></span><b><?= money((int) $z['price']) ?></b></li><?php endforeach ?>
           </ul>
@@ -173,14 +182,15 @@ $payments = app(App\Services\PaymentMethods::class)->available();
         <?php endif ?>
         <div class="tile tile-pickup reveal d1">
           <span class="tile-icon"><?= icon('storefront') ?></span>
-          <h3>Retiro sin cargo</h3>
+          <h3>Retiro en sucursal</h3>
           <p>En <?= e($address) ?>, <?= e($hours) ?>.</p>
-          <a class="tile-link" href="<?= url('/envios') ?>">Envíos y retiro<?= icon('arrow-right') ?></a>
+          <a class="tile-link" href="<?= url('/envios') ?>"><?= $zones ? 'Envíos y retiro' : 'Cómo retirar' ?><?= icon('arrow-right') ?></a>
         </div>
         <div class="tile reveal d2">
           <span class="tile-icon"><?= icon('wallet') ?></span>
           <h3>Pagá como quieras</h3>
           <div class="pay-list"><?php foreach ($payments as $payment): ?><span class="badge"><?= e($payment['name']) ?></span><?php endforeach ?></div>
+          <p>Una vez abonadas, imprimimos tus fotos. En la sucursal podés pagar en efectivo o con tarjeta de crédito o débito.</p>
           <?php if (setting('min_order')): ?><p>La compra mínima es de <?= money((int) setting('min_order')) ?> en productos.</p><?php endif ?>
         </div>
       </div>

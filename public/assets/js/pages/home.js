@@ -1,6 +1,6 @@
 /* Inicio: comparador de tamaños, antes y después, y reseñas. */
 import { $, $$, esc, icon, money, plural, prefersReduced, scrollBehavior } from '../core/dom.js';
-import { bestPrice, shop, sizes, url } from '../core/shop.js';
+import { bestPrice, cm as formatCm, frameStyle, packPrice, shop, sizes, url } from '../core/shop.js';
 
 const REFERENCE = { width: 10, height: 15 };
 
@@ -20,10 +20,10 @@ function initSizes() {
   let current = sizes.find((s) => s.slug === '10x15') ?? sizes[0];
 
   list.innerHTML = sizes.map((s) => `
-    <button class="size-opt" type="button" data-size="${s.slug}" aria-pressed="${s === current}"><strong>${esc(s.name)}</strong><span>${money(s.price)}</span></button>`).join('');
+    <button class="size-opt" type="button" data-size="${s.slug}" aria-pressed="${s === current}"><strong>${esc(s.name)}</strong><span>${packPrice(s)}</span></button>`).join('');
 
   function layout() {
-    const { width, height, polaroid, name } = current;
+    const { width, height, frame, name } = current;
     const style = getComputedStyle(stage);
     const availableH = stage.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
     const availableW = stage.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) - 28;
@@ -34,12 +34,11 @@ function initSizes() {
       (availableW - (showReference ? 28 : 0)) / (width + (showReference ? REFERENCE.width : 0)),
     );
     const setSize = (el, w, h) => { el.style.width = `${w * cm}px`; el.style.height = `${h * cm}px`; };
-    const edge = width * cm * 0.06;
     stage.style.setProperty('--cm', `${cm}px`);
     reference.style.display = showReference ? '' : 'none';
     setSize(reference, REFERENCE.width, REFERENCE.height);
     setSize(print, width, height);
-    print.style.padding = polaroid ? `${edge}px ${edge}px ${width * cm * 0.22}px` : '';
+    $('img', print).style.cssText = frame ? frameStyle(current) : '';
     $('#size-print-cap').textContent = name;
   }
 
@@ -49,17 +48,18 @@ function initSizes() {
     $('#size-info').innerHTML = `
       <div>
         <h3 class="h-sub">${esc(s.title)}</h3>
-        <p class="muted">${s.width} × ${s.height} cm${s.polaroid ? ', con marco estilo Polaroid' : ''}</p>
+        <p class="muted">${formatCm(s.width)} × ${formatCm(s.height)} cm${s.frame ? `, con imagen de ${formatCm(s.frame.width)} × ${formatCm(s.frame.height)}` : ''}</p>
       </div>
       <div>
         <div class="price">${money(s.price)} <small>por copia</small></div>
+        ${s.pack > 1 ? `<div class="muted">Se venden de a ${s.pack}: ${money(s.price * s.pack)}</div>` : ''}
         ${hasTiers ? `<div class="price-from">desde ${money(bestPrice(s))} pidiendo ${shop.tiers.at(-1).min} o más</div>` : ''}
       </div>
-      ${hasTiers ? `<div class="tier-strip">${shop.tiers.map((t) => `<div><b>${money(s.price * (1 - t.percent / 100))}</b><span>desde ${t.min}</span></div>`).join('')}</div>` : ''}
+      ${hasTiers && shop.tiers.length > 1 ? `<div class="tier-strip">${shop.tiers.map((t) => `<div><b>${money(s.price * (1 - t.percent / 100))}</b><span>desde ${t.min}</span></div>`).join('')}</div>` : ''}
       <ul class="size-facts">
-        ${s.readyHours ? `<li>${icon('clock')}Listo en ${s.readyHours} hs</li>` : ''}
-        <li>${icon('drop')}${s.matteOnly ? 'Papel mate' : 'Papel brillo o mate'}</li>
-        <li>${icon('frame-corners')}${s.polaroid ? 'Marco blanco incluido' : 'Con o sin borde blanco'}</li>
+        ${s.readyHours || shop.readyText ? `<li>${icon('clock')}${s.readyHours ? `Listo en ${s.readyHours} hs` : esc(shop.readyText)}</li>` : ''}
+        <li>${icon('drop')}${s.lustreOnly ? 'Papel lustre' : 'Papel brillo o lustre'}</li>
+        <li>${icon('frame-corners')}${s.frame ? 'Marco blanco incluido' : 'Con o sin borde blanco'}</li>
       </ul>
       <div><a class="btn btn-primary" href="${url(s.path)}">${icon('upload-simple')}Subir fotos</a></div>`;
   }

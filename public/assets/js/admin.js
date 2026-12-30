@@ -1,5 +1,6 @@
 /* Panel: menú en el celular, cambio de sección sin recargar, confirmaciones y opciones de producto. */
 import { $, $$, prefersReduced, toast, togglePanel } from './core/dom.js';
+import { initAccordions } from './core/slide.js';
 
 const menu = $('.admin-menu');
 const setNav = (open) => {
@@ -179,6 +180,8 @@ document.addEventListener('submit', (e) => {
   url.search = new URLSearchParams(new FormData(e.target));
   show(url.href);
 });
+
+initAccordions();
 
 addEventListener('popstate', (e) => show(e.state?.panel ?? location.href, { push: false, scroll: e.state?.scroll ?? 0 }));
 if (history.state?.panel) show(history.state.panel, { push: false, scroll: history.state.scroll ?? 0 });

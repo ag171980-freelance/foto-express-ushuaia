@@ -13,7 +13,7 @@ use App\Services\Settings;
 final class PaymentController extends AdminController
 {
     /** Mercado Pago no está: se va a poder activar cuando exista la conexión con la cuenta. */
-    private const SWITCHES = ['transferencia' => 'pay_transfer', 'efectivo' => 'pay_cash'];
+    private const SWITCHES = ['transferencia' => 'pay_transfer', 'local' => 'pay_store'];
     private const BANK_FIELDS = ['bank_alias', 'bank_cbu', 'bank_name', 'bank_holder'];
 
     public function __construct(private Settings $settings)
@@ -54,7 +54,7 @@ final class PaymentController extends AdminController
             'errors' => $errors,
             'hasAccount' => $this->settings->get('bank_alias') || $this->settings->get('bank_cbu'),
             'transfer' => $this->settings->get('pay_transfer'),
-            'cash' => $this->settings->get('pay_cash'),
+            'store' => $this->settings->get('pay_store'),
         ]);
     }
 }

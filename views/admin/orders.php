@@ -28,17 +28,17 @@ $tabs['todos'] = ['Todos', array_sum($counts)];
 
 <?php if ($orders): ?>
   <div class="table-wrap">
-    <table class="admin-table">
+    <table class="admin-table is-stack">
       <thead><tr><th>Pedido</th><th>Cliente</th><th>Estado</th><th>Entrega</th><th>Unidades</th><th class="num">Total</th></tr></thead>
       <tbody>
         <?php foreach ($orders as $order): ?>
           <tr>
             <td><a class="row-link" href="<?= url("/admin/pedidos/{$order['id']}") ?>"><?= e($order['number']) ?></a><small><?= date('d/m/Y H:i', strtotime($order['created_at'])) ?></small></td>
-            <td><?= e("{$order['first_name']} {$order['last_name']}") ?><small><?= e($order['phone']) ?></small></td>
-            <td><span class="badge oc-status <?= $order['state']->tone() ?>"><?= icon($order['state']->icon()) ?><?= e($order['state']->label()) ?></span></td>
-            <td><?= $order['is_pickup'] ? 'Retiro' : 'Envío' ?><?php if ($order['is_urgent']): ?> <span class="badge badge-ink">Urgente</span><?php endif ?></td>
-            <td><?= (int) $order['units'] ?></td>
-            <td class="num"><?= money((int) $order['total']) ?></td>
+            <td data-label="Cliente"><?= e("{$order['first_name']} {$order['last_name']}") ?><small><?= e($order['phone']) ?></small></td>
+            <td data-label="Estado"><span class="badge oc-status <?= $order['state']->tone() ?>"><?= icon($order['state']->icon()) ?><?= e($order['state']->label()) ?></span></td>
+            <td data-label="Entrega"><?= $order['is_pickup'] ? 'Retiro' : 'Envío' ?><?php if ($order['is_urgent']): ?> <span class="badge badge-ink">Urgente</span><?php endif ?></td>
+            <td data-label="Unidades"><?= (int) $order['units'] ?></td>
+            <td class="num" data-label="Total"><?= money((int) $order['total']) ?></td>
           </tr>
         <?php endforeach ?>
       </tbody>

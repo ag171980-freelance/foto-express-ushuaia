@@ -30,9 +30,9 @@ $labelEvery = (int) ceil($count / 7);
   </div>
   <details>
     <summary>Ver los números</summary>
-    <table class="admin-table">
+    <div><table class="admin-table">
       <thead><tr><th>Fecha</th><th class="num">Ventas</th><th class="num">Total</th></tr></thead>
       <tbody><?php foreach ($timeline as $row): ?><?php if ($row['count']): ?><tr><td><?= e($row['label']) ?></td><td class="num"><?= $row['count'] ?></td><td class="num"><?= money($row['total']) ?></td></tr><?php endif ?><?php endforeach ?></tbody>
-    </table>
+    </table></div>
   </details>
 </section>

@@ -1,58 +1,115 @@
 <?php
 /** @var array $order @var bool $isNew @var ?array $customer */
 use App\Services\OrderStatus;
+use App\Services\PaymentMethods;
 
 $status = $order['state'];
-$isTransfer = $order['payment_method'] === 'transferencia' && $status === OrderStatus::AwaitingPayment;
+$isUnpaid = $status === OrderStatus::AwaitingPayment;
+$isReady = $status === OrderStatus::Ready;
+$isTransfer = $order['payment_method'] === 'transferencia' && $isUnpaid;
+$isLocal = $order['payment_method'] === 'local' && $isUnpaid;
+$isPickup = (bool) $order['is_pickup'];
+$hasAccount = setting('bank_alias') || setting('bank_cbu');
 $address = app(App\Services\Settings::class)->fullAddress();
-$hours = lc_first((string) setting('hours'));
+$hours = (string) setting('hours');
 $ready = $order['is_urgent'] ? (string) setting('urgent_time') : ($order['ready_hours'] ? "{$order['ready_hours']} hs" : '');
-$whatsapp = whatsapp_url("Hola, les mando el comprobante del pedido {$order['number']}");
-$isActive = in_array($status, [OrderStatus::AwaitingPayment, OrderStatus::InProduction], true);
+
+// El título dice qué está pasando y la bajada, qué hay que hacer o esperar.
+[$title, $lead] = match ($status) {
+    OrderStatus::AwaitingPayment => ['Esperamos tu pago', match (true) {
+        $isTransfer && $hasAccount => 'Transferí el total y mandanos el comprobante. Lo imprimimos cuando se acredita.',
+        $isTransfer => 'Escribinos y te pasamos los datos para transferir. Lo imprimimos cuando se acredita.',
+        $isLocal => 'Pagalo en la sucursal en efectivo, con débito o con crédito. Lo imprimimos una vez abonado.',
+        default => 'Lo imprimimos cuando se acredita.',
+    }],
+    OrderStatus::InProduction => ['Lo estamos imprimiendo', $ready ? "Va a estar listo en $ready y te avisamos por WhatsApp." : 'Te avisamos por WhatsApp cuando esté listo.'],
+    OrderStatus::Ready => ['¡Tu pedido está listo!', ''],
+    OrderStatus::Shipped => ['Tu pedido está en camino', 'Ya salió para tu domicilio.'],
+    OrderStatus::Delivered => ['Pedido entregado', '¡Gracias por tu compra!'],
+    OrderStatus::Cancelled => ['Pedido cancelado', 'Si tenés alguna duda, escribinos.'],
+};
+if ($isNew) {
+    $title = "¡Gracias, {$order['first_name']}!";
+    $lead = "Recibimos tu pedido. $lead" . ($order['email'] ? '' : ' Guardá esta página para seguirlo.');
+}
+
+// Datos sueltos: [etiqueta, valor, segunda línea, se puede copiar]
+$facts = [['Pedido', $order['number'], '', false]];
+$facts[] = ['Medio de pago', PaymentMethods::NAMES[$order['payment_method']], '', false];
+if ($isTransfer) {
+    foreach (['Alias' => 'bank_alias', 'CBU' => 'bank_cbu', 'Banco' => 'bank_name', 'Titular' => 'bank_holder'] as $label => $key) {
+        if (setting($key)) {
+            $facts[] = [$label, (string) setting($key), '', in_array($label, ['Alias', 'CBU'], true)];
+        }
+    }
+}
+if ($status->isOpen() && !$isReady) {
+    $facts[] = $isPickup ? ['Retiro', $address, $hours, false] : ['Envío', "{$order['address']}, {$order['city']}", '', false];
+}
+if ($isNew) {
+    $facts[] = ['Te avisamos al', $order['phone'], '', false];
+}
+
+// Un solo botón principal: lo que toca hacer ahora.
+$maps = (string) setting('maps_url');
+$home = $customer ? [url('/cuenta#pedidos'), 'Ver mis pedidos'] : [url('/'), 'Volver al inicio'];
+$whatsapp = $isTransfer ? whatsapp_url($hasAccount
+    ? "Hola, les mando el comprobante del pedido {$order['number']}"
+    : "Hola, quiero transferir el pago del pedido {$order['number']}. ¿Me pasan los datos de la cuenta?") : '';
+$hasMap = ($isReady || ($isLocal && $isPickup)) && $maps !== '';
+$contact = whatsapp_url("Hola, tengo una consulta por el pedido {$order['number']}");
+$tone = $isNew || $isReady || $status === OrderStatus::Delivered ? 'is-ok' : ($status === OrderStatus::Cancelled ? 'is-off' : '');
 ?>
 <main class="container">
   <div class="done-wrap">
+    <?= $this->partial('partials/order-steps', ['order' => $order]) ?>
     <div class="done-box">
-      <span class="done-icon"><?= icon($isNew ? 'check' : $status->icon()) ?></span>
       <div class="done-title">
-        <h1><?= $isNew ? 'Recibimos tu pedido. ¡Gracias, ' . e($order['first_name']) . '!' : 'Pedido ' . e($order['number']) ?></h1>
-        <p class="order-no">Pedido <b><?= e($order['number']) ?></b> · <?= money((int) $order['total']) ?></p>
-        <?php if (!$isNew): ?><p><span class="badge oc-status <?= $status->tone() ?>"><?= icon($status->icon()) ?><?= e($status->label()) ?></span></p><?php endif ?>
+        <span class="done-icon <?= $tone ?>"><?= icon($isNew ? 'check' : $status->icon()) ?></span>
+        <h1><?= e($title) ?></h1>
+        <?php if ($lead): ?><p class="order-no"><?= e($lead) ?></p><?php endif ?>
       </div>
 
-      <?php if ($isTransfer): ?>
-        <div class="done-step">
-          <h2>Para terminar, transferí <?= money((int) $order['total']) ?></h2>
-          <?= $this->partial('partials/bank-details', ['order' => $order]) ?>
-          <?php if ($whatsapp): ?><a class="btn btn-wa" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener"><i class="i-wa" aria-hidden="true"></i>Mandar el comprobante por WhatsApp</a><?php endif ?>
-          <p class="field-help">Empezamos a revelar cuando se acredita la transferencia.</p>
+      <?php if ($isReady): ?>
+        <div class="done-ready">
+          <h2>Ya podés pasar a buscarlo</h2>
+          <p><b><?= e($address) ?></b><br><?= e($hours) ?></p>
+          <p>Traé tu DNI y el número de pedido.</p>
         </div>
       <?php endif ?>
 
-      <?php if ($isActive): ?>
-      <ul class="next-steps">
-        <?php if ($order['payment_method'] === 'efectivo'): ?><li><?= icon('money') ?><span>Pagás <b><?= money((int) $order['total']) ?></b> en efectivo cuando retirás.</span></li><?php endif ?>
-        <?php if ($order['is_pickup']): ?>
-          <li><?= icon('storefront') ?><span>Lo retirás en <b><?= e($address) ?></b>, <?= e($hours) ?><?= $ready ? '. Va a estar listo en ' . e($ready) : '' ?>. Para retirar, mostrá tu DNI y el número de pedido.</span></li>
-        <?php else: ?>
-          <li><?= icon('truck') ?><span>Lo enviamos a <b><?= e("{$order['address']}, {$order['city']}") ?></b><?= $ready ? '. Está listo para salir en ' . e($ready) : '' ?>.</span></li>
-        <?php endif ?>
-        <li><i class="i-wa" aria-hidden="true"></i><span>Te avisamos al <?= e($order['phone']) ?> cuando esté listo<?= $order['email'] ? ' y te mandamos el detalle a ' . e($order['email']) : '. Guardá esta página para seguir tu pedido' ?>.</span></li>
+      <div class="done-items">
+      <ul>
+        <?php foreach ($order['items'] as $item): ?>
+          <li>
+            <span class="done-thumb"><?php if ($item['image']): ?><img src="<?= asset($item['image']) ?>" alt="" width="56" height="56"><?php else: ?><?= icon('image') ?><?php endif ?></span>
+            <p><b><?= (int) $item['quantity'] ?> × <?= e($item['name']) ?></b><?php if ($item['details']): ?><small><?= e($item['details']) ?></small><?php endif ?></p>
+            <span class="done-price"><?= money((int) $item['unit_price'] * (int) $item['quantity']) ?></span>
+          </li>
+        <?php endforeach ?>
       </ul>
-      <?php elseif ($status === OrderStatus::Ready): ?>
-        <p>Retiralo en <b><?= e($address) ?></b>, <?= e($hours) ?>. Traé tu DNI y el número de pedido.</p>
-      <?php endif ?>
+      <?= $this->partial('partials/order-totals', ['order' => $order, 'showItems' => false, 'canCopy' => $isTransfer]) ?>
+      </div>
 
-      <details class="oc-detail done-detail"<?= $isNew ? '' : ' open' ?>>
-        <summary>Ver el detalle del pedido<?= icon('caret-down') ?></summary>
-        <div class="oc-body"><?= $this->partial('partials/order-totals', ['order' => $order]) ?></div>
-      </details>
+      <dl class="done-facts">
+          <?php foreach ($facts as [$label, $value, $note, $canCopy]): ?>
+            <div><dt><?= $label ?></dt><dd><?= e($value) ?><?php if ($canCopy): ?><button class="icon-btn copy-btn" type="button" data-copy="<?= e($value) ?>" aria-label="Copiar <?= $label ?>"><?= icon('copy') ?></button><?php endif ?><?php if ($note): ?><small><?= e($note) ?></small><?php endif ?></dd></div>
+          <?php endforeach ?>
+      </dl>
 
       <div class="done-actions">
-        <?php if ($customer): ?><a class="btn btn-primary" href="<?= url('/cuenta#pedidos') ?>">Ver mis pedidos</a><?php endif ?>
-        <a class="btn <?= $customer ? 'btn-ghost' : 'btn-primary' ?>" href="<?= url('/') ?>">Volver al inicio</a>
+        <?php if ($whatsapp): ?>
+          <a class="btn btn-wa btn-block" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener"><i class="i-wa" aria-hidden="true"></i><?= $hasAccount ? 'Mandar el comprobante' : 'Pedir los datos para transferir' ?></a>
+        <?php elseif ($hasMap): ?>
+          <a class="btn btn-primary btn-block" href="<?= e($maps) ?>" target="_blank" rel="noopener"><i class="i-pin" aria-hidden="true"></i>Cómo llegar</a>
+        <?php else: ?>
+          <a class="btn btn-ghost btn-block" href="<?= e($home[0]) ?>"><?= $home[1] ?></a>
+        <?php endif ?>
+        <p class="done-links">
+          <?php if ($whatsapp || $hasMap): ?><a href="<?= e($home[0]) ?>"><?= $home[1] ?></a><?php endif ?>
+          <?php if ($contact && !$whatsapp): ?><a href="<?= e($contact) ?>" target="_blank" rel="noopener">Tengo una duda</a><?php endif ?>
+        </p>
       </div>
-      <?php if (whatsapp_url()): ?><p class="field-help">¿Algo no está bien? <a href="<?= e(whatsapp_url("Hola, tengo una consulta por el pedido {$order['number']}")) ?>" target="_blank" rel="noopener">Escribinos por WhatsApp</a> con el número de pedido.</p><?php endif ?>
     </div>
   </div>
 </main>

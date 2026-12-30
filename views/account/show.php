@@ -32,7 +32,7 @@ $field = fn (string $name, string $label, string $attrs, array $extra = []): str
           <details class="oc-detail">
             <summary>Ver detalle<?= icon('caret-down') ?></summary>
             <div class="oc-body">
-              <?= $this->partial('partials/order-totals', ['order' => $order]) ?>
+              <?= $this->partial('partials/order-totals', ['order' => $order, 'showTotal' => false]) ?>
               <?php if ($status === OrderStatus::AwaitingPayment && $order['payment_method'] === 'transferencia'): ?><?= $this->partial('partials/bank-details', ['order' => $order]) ?><?php endif ?>
             </div>
           </details>

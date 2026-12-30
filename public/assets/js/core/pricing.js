@@ -8,16 +8,16 @@ export const tierFor = (qty, tiers) => tiers.filter((t) => qty >= t.min).at(-1) 
 /** Próximo descuento al que se puede llegar, o null. */
 export const nextTier = (qty, tiers) => tiers.find((t) => qty < t.min) || null;
 
-/** lines: [{ slug, unit, qty, discount }] con discount = usa descuento por cantidad. */
+/** lines: [{ group, unit, qty, discount }] con group = tamaño y papel, y discount = usa descuento por cantidad. */
 export function calculate(lines, { tiers, minOrder, couponPercent = 0, shipping = 0, urgent = 0 }) {
-  const qtyBySlug = {};
-  lines.forEach((l) => { qtyBySlug[l.slug] = (qtyBySlug[l.slug] || 0) + l.qty; });
+  const qtyByGroup = {};
+  lines.forEach((l) => { qtyByGroup[l.group] = (qtyByGroup[l.group] || 0) + l.qty; });
 
   const priced = lines.map((l) => {
-    const tier = l.discount ? tierFor(qtyBySlug[l.slug], tiers) : null;
+    const tier = l.discount ? tierFor(qtyByGroup[l.group], tiers) : null;
     const gross = l.unit * l.qty;
     const discount = percentOf(gross, tier?.percent || 0);
-    return { ...l, tier, sizeQty: qtyBySlug[l.slug], gross, discount, total: gross - discount };
+    return { ...l, tier, groupQty: qtyByGroup[l.group], gross, discount, total: gross - discount };
   });
 
   const sum = (key) => priced.reduce((total, l) => total + l[key], 0);

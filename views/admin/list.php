@@ -27,13 +27,13 @@ $show = static function (string $key, mixed $value) use ($definition): string {
 
 <?php if ($rows): ?>
   <div class="table-wrap">
-    <table class="admin-table">
+    <table class="admin-table is-stack">
       <thead><tr><?php foreach ($definition['columns'] as $key): ?><th><?= e($definition['fields'][$key]['label']) ?></th><?php endforeach ?></tr></thead>
       <tbody>
         <?php foreach ($rows as $row): ?>
           <tr<?= ($row['is_active'] ?? 1) ? '' : ' class="is-off"' ?>>
             <?php foreach ($definition['columns'] as $i => $key): ?>
-              <td><?= $i === 0 ? '<a class="row-link" href="' . url("/admin/lista/$list/{$row['id']}") . '">' . $show($key, $row[$key]) . '</a>' : $show($key, $row[$key]) ?></td>
+              <td<?= $i ? ' data-label="' . e($definition['fields'][$key]['label']) . '"' : '' ?>><?= $i === 0 ? '<a class="row-link" href="' . url("/admin/lista/$list/{$row['id']}") . '">' . $show($key, $row[$key]) . '</a>' : $show($key, $row[$key]) ?></td>
             <?php endforeach ?>
           </tr>
         <?php endforeach ?>

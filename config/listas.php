@@ -39,7 +39,7 @@ return [
         'table' => 'shipping_zones',
         'title' => 'Zonas de envío',
         'new' => 'Nueva zona',
-        'lead' => 'Envíos con precio fijo según el código postal. El retiro en el local siempre está disponible.',
+        'lead' => 'Envíos con precio fijo según el código postal. El retiro en sucursal siempre está disponible: sin zonas activas, es la única opción y la web no habla de envíos.',
         'order' => 'position, id',
         'columns' => ['name', 'price', 'zip_from', 'zip_to', 'is_active'],
         'fields' => [
@@ -62,9 +62,9 @@ return [
         'filter' => 'topic',
         'fields' => [
             'question'  => $field('text', 'Pregunta', ['required' => true, 'max' => 190]),
-            'answer'    => $field('textarea', 'Respuesta', ['required' => true, 'tokens' => true]),
             'topic'     => $field('select', 'Tema', ['options' => ContentRepository::TOPICS]),
             'position'  => $field('number', 'Orden', ['min' => 0, 'default' => 0]),
+            'answer'    => $field('textarea', 'Respuesta', ['required' => true, 'tokens' => true]),
             'on_home'   => $field('bool', 'Mostrar en el inicio'),
             'is_active' => $field('bool', 'Visible', ['default' => 1]),
         ],

@@ -13,7 +13,7 @@ export const zonesFor = (zip) => (zip ? shop.zones.filter((z) => +zip >= z.from 
 export function getCart() {
   const cart = { ...EMPTY, ...local.get('cart', {}) };
   const isValidZone = cart.zone === PICKUP || zonesFor(cart.zip).some((z) => z.id === cart.zone);
-  if (!isValidZone) cart.zone = null;
+  if (!isValidZone) cart.zone = shop.zones?.length === 0 ? PICKUP : null;   // sin envíos, el retiro es la única opción
   if (cart.zone !== PICKUP || !shop.urgent) cart.urgent = false;
   return cart;
 }
@@ -35,14 +35,18 @@ export const newItemId = () => 'i' + Date.now().toString(36) + Math.random().toS
 export function dropUnavailable() {
   const cart = getCart();
   const removed = [];
+  let changed = false;
   cart.items = cart.items.filter((item) => {
     const product = productBySlug(item.slug);
     const ok = product && (!product.options.length || product.options.some((o) => o.label === item.option));
     if (!ok) removed.push(item.title);
-    else if (product.matteOnly) item.paper = 'mate';
+    else if (product.kind === 'print' && item.paper !== 'lustre' && (product.lustreOnly || !PAPERS[item.paper])) {
+      item.paper = 'lustre';
+      changed = true;
+    }
     return ok;
   });
-  if (removed.length) saveCart(cart);
+  if (removed.length || changed) saveCart(cart);
   return removed;
 }
 
@@ -58,7 +62,7 @@ export const selectedZone = (cart) => shop.zones.find((z) => z.id === cart.zone)
 export function priceCart(cart) {
   const lines = cart.items.map((item) => {
     const product = productBySlug(item.slug);
-    return { item, product, slug: item.slug, unit: unitPrice(product, item.option), qty: itemQty(item), discount: product.discount };
+    return { item, product, group: `${item.slug}|${item.paper ?? item.option ?? ''}`, unit: unitPrice(product, item.option), qty: itemQty(item), discount: product.discount };
   });
   return calculate(lines, {
     tiers: shop.tiers,
@@ -79,7 +83,7 @@ export function countLabel(cart) {
   return [copies && plural(copies, 'copia', 'copias'), products && plural(products, 'producto', 'productos')].filter(Boolean).join(' y ');
 }
 
-/** "Brillo, sin borde" o "Negro" */
+/** "Lustre, sin borde" o "Negro" */
 export function itemDetails(item, product) {
   return product.kind === 'print' ? `${PAPERS[item.paper]}, ${lcFirst(borderName(product, item.border))}` : item.option || '';
 }
@@ -109,7 +113,7 @@ export function totalsHTML(cart, price) {
       ${price.couponDiscount ? row(`Cupón ${esc(cart.coupon.code)}`, '- ' + money(price.couponDiscount), 'is-saving') : ''}
       ${price.minimumAdjustment ? row('Ajuste a compra mínima', money(price.minimumAdjustment), 'is-adjust') : ''}
       ${price.urgent ? row(`Retiro urgente ${esc(shop.urgent.time)}`, money(price.urgent)) : ''}
-      ${row('Envío', !cart.zone ? '<span class="muted">A elegir</span>' : price.shipping ? money(price.shipping) : 'Gratis')}
+      ${cart.zone === PICKUP ? row('Entrega', 'Retiro en sucursal') : row('Envío', !cart.zone ? '<span class="muted">A elegir</span>' : money(price.shipping))}
       ${row('Total', money(price.total), 'sum-total')}
     </dl>`;
 }

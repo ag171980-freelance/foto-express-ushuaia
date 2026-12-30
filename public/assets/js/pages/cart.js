@@ -13,10 +13,17 @@ const root = $('#cart-root');
 let errors = {};
 
 /* ---------- Partes ---------- */
+function hintHTML({ product, item, groupQty }, next) {
+  const copies = plural(next.min - groupQty, 'copia', 'copias');
+  return product.kind === 'print'
+    ? `Con <b>${copies} ${esc(product.name)}</b> más en el mismo papel pasás a ${next.percent}% menos.`
+    : `Con <b>${copies}</b> más${item.option ? ` de ${esc(item.option)}` : ''} pasás a ${next.percent}% menos.`;
+}
+
 function itemHTML(line) {
   const { item, product } = line;
   const isPrint = product.kind === 'print';
-  const next = product.discount ? nextTier(line.sizeQty, shop.tiers) : null;
+  const next = product.discount ? nextTier(line.groupQty, shop.tiers) : null;
   const thumbs = item.photos.length
     ? item.photos.slice(0, 3).map((p) => `<span class="tp"><img src="${esc(p.src)}" alt=""></span>`).join('')
     : `<span class="tp tp-prod"><img src="${esc(product.image)}" alt=""></span>`;
@@ -43,7 +50,7 @@ function itemHTML(line) {
       </div>
       <dl class="ci-detail">${details.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
       <div class="ci-actions">
-        <span class="ci-hint">${next ? `Con <b>${plural(next.min - line.sizeQty, 'copia', 'copias')} ${esc(product.name)}</b> más pasás a ${next.percent}% menos.` : ''}</span>
+        <span class="ci-hint">${next ? hintHTML(line, next) : ''}</span>
         <span class="ci-btns">
           <a class="icon-btn" href="${url(product.path)}?editar=${item.id}">${icon('pencil-simple')}Editar</a>
           <button class="icon-btn danger" type="button" data-remove="${item.id}">${icon('trash')}Quitar</button>
@@ -75,16 +82,16 @@ const optionHTML = (cart, { id, iconName, name, detail, price }) => `
     <span class="radio" aria-hidden="true"></span>
     <i class="ph ph-${iconName} opt-icon" aria-hidden="true"></i>
     <span class="opt-body"><strong>${esc(name)}</strong><span>${esc(detail)}</span></span>
-    <span class="opt-price">${price ? money(price) : 'Gratis'}</span>
+    <span class="opt-price">${id === PICKUP ? '' : money(price)}</span>
   </label>`;
 
 function deliveryHTML(cart) {
   const zones = zonesFor(cart.zip);
-  const pickup = { id: PICKUP, iconName: 'storefront', name: 'Retiro en el local', detail: `${shop.pickup.address}. ${shop.pickup.hours}.`, price: 0 };
+  const pickup = { id: PICKUP, iconName: 'storefront', name: 'Retiro en sucursal', detail: `${shop.pickup.address}. ${shop.pickup.hours}.` };
   const help = !cart.zip ? 'Con tu código postal te mostramos los envíos y su precio.' : zones.length ? '' : `Todavía no enviamos a ese código postal. ${esc(shop.shippingOther)}`;
   return `
     <fieldset class="opt-group">
-      <legend class="ship-legend">Retirás sin cargo</legend>
+      <legend class="${shop.zones.length ? 'ship-legend' : 'sr-only'}">Lo retirás</legend>
       ${optionHTML(cart, pickup)}
       ${shop.urgent && cart.zone === PICKUP ? `
       <label class="check opt-sub">
@@ -98,13 +105,13 @@ function deliveryHTML(cart) {
       <form class="field" id="zip-form" novalidate>
         <label for="zip">Código postal</label>
         <div class="coupon-row">
-          <input class="input" id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="8" placeholder="Ej: 9410" value="${esc(errors.zipValue ?? cart.zip)}" ${errors.zip ? 'aria-invalid="true"' : ''}>
+          <input class="input" id="zip" name="zip" inputmode="numeric" autocomplete="postal-code" maxlength="8" placeholder="Ej: 9420" value="${esc(errors.zipValue ?? cart.zip)}" ${errors.zip ? 'aria-invalid="true"' : ''}>
           <button class="btn btn-ghost" type="submit">${cart.zip ? 'Cambiar' : 'Ver envíos'}</button>
         </div>
         <span class="field-error" role="alert" ${errors.zip ? '' : 'hidden'}>${esc(errors.zip)}</span>
         <span class="field-help">${help}</span>
       </form>
-      ${zones.length ? `<fieldset class="opt-group"><legend class="sr-only">Envío a domicilio</legend>${zones.map((z) => optionHTML(cart, { ...z, iconName: 'truck' })).join('')}</fieldset>` : ''}
+      ${zones.length ? `<fieldset class="opt-group"><legend class="sr-only">Envíos</legend>${zones.map((z) => optionHTML(cart, { ...z, iconName: 'truck' })).join('')}</fieldset>` : ''}
     </div>` : ''}`;
 }
 
@@ -156,7 +163,7 @@ function render() {
           <div><a class="btn btn-ghost btn-sm" href="${url('/revelar')}">${icon('plus')}Agregar otro tamaño</a></div>
         </section>
         <section class="co-section" aria-labelledby="h-ship" id="envio">
-          <h2 id="h-ship">${icon('truck')}¿Cómo lo recibís?</h2>
+          <h2 id="h-ship">${shop.zones.length ? `${icon('truck')}¿Cómo lo recibís?` : `${icon('storefront')}Dónde lo retirás`}</h2>
           ${deliveryHTML(cart)}
         </section>
         <section class="co-section" aria-labelledby="h-coupon">
@@ -223,7 +230,7 @@ async function onSubmit(e) {
   if (e.target.id === 'zip-form') {
     const text = e.target.elements.zip.value.trim();
     const zip = parseZip(text);
-    if (!zip) { showError({ zip: 'Revisá el código postal: son 4 números, como 9410.', zipValue: text }, '#zip'); return; }
+    if (!zip) { showError({ zip: 'Revisá el código postal: son 4 números, como 9420.', zipValue: text }, '#zip'); return; }
     const [zone] = zonesFor(zip);
     update((cart) => { cart.zip = zip; }, zone ? `[name="zone"][value="${zone.id}"]` : '#zip');
     return;
@@ -251,7 +258,9 @@ async function dropExpiredPhotos() {
       const photos = item.photos.filter((p) => available.has(p.token));
       if (photos.length === item.photos.length) return [item];
       // Un producto que lleva una cantidad fija de fotos no sirve incompleto.
-      const isUseful = photos.length > 0 && productBySlug(item.slug).photoMode === 'each';
+      // Tampoco un tamaño que se vende de a 2 o de a 4 si quedan copias sueltas.
+      const product = productBySlug(item.slug);
+      const isUseful = photos.length > 0 && product.photoMode === 'each' && photos.reduce((sum, p) => sum + p.qty, 0) % product.pack === 0;
       return isUseful ? [{ ...item, photos }] : [];
     });
   });

@@ -1,5 +1,6 @@
 <?php /** @var array $messages */ use App\Repositories\ContentRepository; ?>
 <h1>Consultas</h1>
+<?php if ($messages): ?><div class="admin-messages"><?php endif ?>
 <?php foreach ($messages as $m): ?>
   <article class="panel admin-message<?= $m['is_read'] ? ' is-read' : '' ?>">
     <div class="admin-item-head">
@@ -16,4 +17,5 @@
     </div>
   </article>
 <?php endforeach ?>
+<?php if ($messages): ?></div><?php endif ?>
 <?php if (!$messages): ?><p class="panel muted">Todavía no hay consultas.</p><?php endif ?>

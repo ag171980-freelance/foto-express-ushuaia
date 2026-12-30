@@ -1,5 +1,5 @@
 <?php
-/** @var array $product @var string $lead @var string[] $details @var array $related @var int $maxPercent */
+/** @var array $tiers @var array $product @var string $lead @var string[] $details @var array $related @var int $maxPercent */
 $specs = array_filter(array_map(static fn ($line) => array_map('trim', explode(':', $line, 2)), explode("\n", $product['specs'])), static fn ($s) => count($s) === 2);
 if ($product['ready_hours'] > 0) {
     $specs[] = ['Listo en', "{$product['ready_hours']} hs hábiles"];
@@ -83,8 +83,9 @@ $perUnit = $product['photo_mode'] === 'fixed' ? (int) $product['photos_per_unit'
       </form>
 
       <ul class="pd-perks">
+        <?php if ($product['has_volume_discount'] && $tiers): ?><li><?= icon('tag') ?><span>Desde <?= (int) $tiers[0]['min_qty'] ?> copias<?= $product['options'] ? ' del mismo ' . e(lc_first($product['option_label'])) : '' ?> pagás <?= (int) $tiers[0]['percent'] ?>% menos.</span></li><?php endif ?>
         <?php if ($product['ready_hours'] > 0): ?><li><?= icon('clock') ?><span>Listo en <?= (int) $product['ready_hours'] ?> hs.</span></li><?php endif ?>
-        <li><?= icon('storefront') ?><span>Retiro gratis en el local.</span></li>
+        <li><?= icon('storefront') ?><span>Retiro en sucursal: <?= e(app(App\Services\Settings::class)->fullAddress()) ?>.<?= has_shipping() ? ' También hacemos envíos.' : '' ?></span></li>
         <?php if (setting('min_order')): ?><li><?= icon('receipt') ?><span>Compra mínima del pedido: <?= money((int) setting('min_order')) ?>, sumando fotos y productos.</span></li><?php endif ?>
       </ul>
     </div>

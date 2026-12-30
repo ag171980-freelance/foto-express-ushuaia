@@ -44,6 +44,7 @@ final class ShopData
             'urgent' => $this->settings->get('urgent_enabled')
                 ? ['price' => $this->settings->get('urgent_price'), 'time' => $this->settings->get('urgent_time')]
                 : null,
+            'readyText' => $this->settings->get('ready_text'),
             'pickup' => ['address' => $this->settings->fullAddress(), 'hours' => $this->settings->get('hours')],
             'zones' => array_map(static fn ($z) => [
                 'id' => (string) $z['id'], 'name' => $z['name'], 'detail' => $z['detail'], 'price' => (int) $z['price'],
@@ -71,8 +72,9 @@ final class ShopData
             'options' => array_map(static fn ($o) => ['label' => $o['label'], 'price' => (int) ($o['price'] ?? $p['price'])], $p['options']),
             'width' => $p['width_cm'],
             'height' => $p['height_cm'],
-            'polaroid' => (bool) $p['is_polaroid'],
-            'matteOnly' => (bool) $p['is_matte_only'],
+            'frame' => $p['window_width_cm'] > 0 ? ['width' => $p['window_width_cm'], 'height' => $p['window_height_cm']] : null,
+            'pack' => (int) $p['pack_size'],
+            'lustreOnly' => (bool) $p['is_lustre_only'],
         ];
     }
 }
