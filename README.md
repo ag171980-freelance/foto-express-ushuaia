@@ -36,6 +36,7 @@ En local los mails no salen: quedan en `storage/logs/mails.log`.
 | `src/routes.php` | Todas las direcciones del sitio |
 | `views/` | El HTML |
 | `config/settings.php` | Los campos que el dueño edita en el panel |
+| `config/modelos.php` | Los modelos para diseñar tazas en la web |
 | `config/listas.php` | Las listas del panel: descuentos, cupones, zonas y preguntas |
 | `database/` | Tablas y datos de ejemplo |
 | `storage/` | Fotos de los clientes y registros. Privada |
@@ -53,9 +54,13 @@ Para sumar un texto editable alcanza con agregarlo en `config/settings.php` y us
 
 **Tamaños.** El precio es siempre por copia. Los que se venden de a 2 o de a 4 llevan esa cantidad en «Se vende de a». Las fotos con marco (Polaroid, Fuji Instant) llevan además la medida de la imagen. El descuento por cantidad junta copias del mismo tamaño y papel, y en los productos con opciones, las de la misma opción.
 
-**Retiro y envíos.** Sin zonas de envío activas, solo se retira en la sucursal y la web no menciona envíos. Hoy están Tolhuin y Río Grande, por código postal; se cambian en el panel.
+**Compra mínima.** Si los productos suman menos, se cobra el mínimo. Los que tienen marcado «No cuenta para la compra mínima» en el panel (fotos carnet) se cobran aparte: no tienen mínimo ni suman para alcanzarlo.
+
+**Retiro y envíos.** Sin zonas de envío activas, solo se retira en la sucursal y la web no menciona envíos. Hoy no hay: el local nunca hizo envíos. Tolhuin y Río Grande están cargadas pero apagadas, y se activan en el panel cuando haya precios.
 
 **Pagos.** Transferencia, y efectivo o tarjeta en la sucursal. Se activan en el panel, en Métodos de pago (`src/Controllers/Admin/PaymentController.php`); las reglas de cada uno están en `src/Services/PaymentMethods.php`.
+
+**Diseñador de tazas.** En la página de la taza, el cliente elige un modelo, sube su foto, escribe la frase y ve cómo queda. Al agregarla al carrito, el navegador arma el archivo para imprimir (JPG a 300 dpi, con la medida del modelo) y lo sube. En el pedido aparecen ese archivo y la foto original. Si prefiere que el diseño lo arme el local, llega solo la foto. La taza se ve en 3D (`mug-3d.js`, con Three.js 0.180 guardado en `assets/js/vendor/three`) y se gira arrastrando; los equipos que no soportan 3D ven una plana (`mug-flat.js`). Los modelos están en `config/modelos.php`, con las instrucciones para sumar otros; `php tests/modelos.php` los controla. **Para sacar el diseñador**, borrar `taza-personalizada` de ese archivo: la taza vuelve a pedir solo la foto y la frase.
 
 **Cuentas del panel.** Hay dos roles. El superadmin (el dueño) ve y cambia todo, y crea las cuentas de rol admin en Cuentas. A cada admin le elige los accesos; vienen marcados los habituales: atender pedidos y consultas, y ver los productos sin cambiarlos. Los accesos y qué pide cada pantalla están en `src/Services/Permission.php`. Una pantalla nueva que no figure ahí queda solo para el superadmin. `php tests/permisos.php` lo comprueba.
 
@@ -102,4 +107,4 @@ La limpieza de fotos vencidas corre sola una vez por día cuando se usa el panel
 
 - Mercado Pago.
 - Andreani u otro correo. Hoy el precio del envío sale de la zona, por código postal.
-- Definir los precios que están en $0 (fotos carnet y envíos) y el resto de `preguntas-para-el-cliente.md`.
+- Lo que falta hacer o recibir: `pendientes.md`.

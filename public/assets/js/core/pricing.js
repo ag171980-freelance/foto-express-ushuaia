@@ -8,7 +8,7 @@ export const tierFor = (qty, tiers) => tiers.filter((t) => qty >= t.min).at(-1) 
 /** Próximo descuento al que se puede llegar, o null. */
 export const nextTier = (qty, tiers) => tiers.find((t) => qty < t.min) || null;
 
-/** lines: [{ group, unit, qty, discount }] con group = tamaño y papel, y discount = usa descuento por cantidad. */
+/** lines: [{ group, unit, qty, discount, skipsMinimum }] con group = tamaño y papel, y discount = usa descuento por cantidad. */
 export function calculate(lines, { tiers, minOrder, couponPercent = 0, shipping = 0, urgent = 0 }) {
   const qtyByGroup = {};
   lines.forEach((l) => { qtyByGroup[l.group] = (qtyByGroup[l.group] || 0) + l.qty; });
@@ -25,9 +25,14 @@ export function calculate(lines, { tiers, minOrder, couponPercent = 0, shipping 
   const volumeDiscount = sum('discount');
   const couponDiscount = percentOf(subtotal - volumeDiscount, couponPercent);
   const products = subtotal - volumeDiscount - couponDiscount;
-  const minimumAdjustment = lines.length ? Math.max(0, minOrder - products) : 0;
+  // La compra mínima mira solo los productos que cuentan para ella.
+  const counted = priced.filter((l) => !l.skipsMinimum);
+  const countedNet = counted.reduce((total, l) => total + l.total, 0);
+  const countedTotal = countedNet - percentOf(countedNet, couponPercent);
+  const minimumAdjustment = counted.length ? Math.max(0, minOrder - countedTotal) : 0;
   return {
     lines: priced, subtotal, volumeDiscount, couponDiscount, products, minimumAdjustment, shipping, urgent,
+    countedTotal, usesMinimum: counted.length > 0,
     total: products + minimumAdjustment + shipping + urgent,
   };
 }

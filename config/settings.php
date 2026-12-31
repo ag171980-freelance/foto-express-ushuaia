@@ -106,14 +106,14 @@ return [
             'claims_lead'    => ['Si algo no salió bien', 'full'],
         ],
         'fields' => [
-            'shipping_title'   => $field('text', 'Título', 'Retirá tus fotos o pedí el envío'),
-            'shipping_lead'    => $field('textarea', 'Texto', 'Te avisamos cuando estén listas. Las retirás en nuestra sucursal de Ushuaia o te las enviamos a Tolhuin y Río Grande.'),
+            'shipping_title'   => $field('text', 'Título', 'Retirá tus fotos en la sucursal'),
+            'shipping_lead'    => $field('textarea', 'Texto', 'Te avisamos cuando estén listas y las pasás a buscar por nuestro local de Ushuaia.'),
             'shipping_image'   => $field('image', 'Foto', 'assets/img/fotos/ushuaia.jpg', 'Cuadrada.'),
             'ready_text'       => $field('text', 'Cuándo están listas: resumen', 'Listas en el momento o en 24 horas, según cantidad', 'Se muestra al elegir el tamaño y en el inicio.'),
             'ready_times'      => $field('textarea', 'Cuándo están listas: detalle', "20 a 30 min: Hasta 50 fotos\n1 hora: Más de 50 fotos\n1 día: Más de 100 fotos, de un día para el otro", 'Uno por línea, como «1 hora: Más de 50 fotos».'),
             'shipping_other'   => $field('text', 'Otras zonas', '¿Estás en otra ciudad? Escribinos por WhatsApp.', 'Solo se ve si hay zonas de envío activas.'),
-            'claims_lead'      => $field('textarea', 'Texto', 'Si tu pedido tiene un defecto o no es lo que pediste, lo solucionamos sin costo.'),
-            'claims_steps'     => $field('textarea', 'Pasos', "Escribinos por WhatsApp.\nSumá el número de pedido y fotos claras donde se vea el problema.\nSi el error es nuestro, lo reimprimimos sin costo o te devolvemos el dinero.", 'Uno por línea.'),
+            'claims_lead'      => $field('textarea', 'Texto', 'Respondemos por la impresión, el encuadre y el papel.'),
+            'claims_steps'     => $field('textarea', 'Pasos', "Escribinos por WhatsApp dentro de las 72 horas de haber retirado tu pedido.\nSumá el número de pedido y fotos claras donde se vea el problema.\nSi el error es nuestro, volvemos a imprimir tus fotos sin costo.", 'Uno por línea.'),
         ],
     ],
 ];

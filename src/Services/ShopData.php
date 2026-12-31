@@ -16,7 +16,8 @@ final class ShopData
         private ProductRepository $products,
         private SalesRepository $sales,
         private Session $session,
-        private Config $config
+        private Config $config,
+        private DesignModels $designs
     ) {
     }
 
@@ -57,6 +58,7 @@ final class ShopData
 
     private function product(array $p): array
     {
+        $design = $this->designs->forShop($p['slug']);
         return [
             'slug' => $p['slug'],
             'kind' => $p['kind'],
@@ -67,8 +69,11 @@ final class ShopData
             'price' => (int) $p['price'],
             'readyHours' => (int) $p['ready_hours'],
             'discount' => (bool) $p['has_volume_discount'],
-            'photoMode' => $p['photo_mode'],
-            'photosPerUnit' => (int) $p['photos_per_unit'],
+            'skipsMinimum' => (bool) $p['skips_minimum'],
+            'noteLabel' => $p['note_label'],
+            'photoMode' => $design ? 'fixed' : $p['photo_mode'],
+            'photosPerUnit' => $design ? 1 : (int) $p['photos_per_unit'],
+            'design' => $design,
             'options' => array_map(static fn ($o) => ['label' => $o['label'], 'price' => (int) ($o['price'] ?? $p['price'])], $p['options']),
             'width' => $p['width_cm'],
             'height' => $p['height_cm'],

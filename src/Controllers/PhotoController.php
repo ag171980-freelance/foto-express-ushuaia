@@ -33,6 +33,15 @@ final class PhotoController
         return Response::json(['tokens' => array_keys($this->photos->loose(is_array($tokens) ? $tokens : []))]);
     }
 
+    /** La foto en su tamaño, para seguir editando un diseño. Solo mientras está en un carrito. */
+    public function original(Request $request, string $token): Response
+    {
+        $this->session->release();
+        $photo = $this->photos->loose([$token])[$token] ?? throw HttpException::notFound();
+        $file = PhotoStorage::originalPath($photo);
+        return is_file($file) ? Response::inline($file, mime_content_type($file)) : throw HttpException::notFound();
+    }
+
     public function thumb(Request $request, string $token): Response
     {
         $this->session->release();

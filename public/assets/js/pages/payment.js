@@ -6,8 +6,8 @@ import { shop, url } from '../core/shop.js';
 import { session } from '../core/storage.js';
 
 /** Solo lo que el servidor necesita: los precios los pone él. */
-const toOrderItem = ({ slug, qty, option, paper, border, photos }) => ({
-  slug, qty, option, paper, border, photos: photos.map((p) => ({ token: p.token, qty: p.qty })),
+const toOrderItem = ({ slug, qty, option, paper, border, note, model, photos }) => ({
+  slug, qty, option, paper, border, note, model, photos: photos.map((p) => ({ token: p.token, qty: p.qty })),
 });
 
 export function init() {

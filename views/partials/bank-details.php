@@ -1,7 +1,7 @@
 <?php
 /** @var array $order */
 $rows = [['Total', money((int) $order['total']), (string) $order['total']]];
-foreach (['Alias' => 'bank_alias', 'CBU' => 'bank_cbu'] as $label => $key) {
+foreach (['Alias' => 'bank_alias', bank_code_label() => 'bank_cbu'] as $label => $key) {
     if (setting($key)) {
         $rows[] = [$label, (string) setting($key), (string) setting($key)];
     }

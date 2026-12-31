@@ -11,6 +11,7 @@ use App\Repositories\CategoryRepository;
 use App\Repositories\ContentRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\SalesRepository;
+use App\Services\DesignModels;
 use App\Services\GoogleReviews;
 use App\Services\ShopData;
 
@@ -26,7 +27,8 @@ final class ShopController
         private SalesRepository $sales,
         private ContentRepository $content,
         private ShopData $shopData,
-        private GoogleReviews $google
+        private GoogleReviews $google,
+        private DesignModels $designs
     ) {
     }
 
@@ -107,6 +109,7 @@ final class ShopController
             'description' => $description[0] ?? $product['title'],
             'page' => 'product',
             'product' => $product,
+            'design' => $this->designs->for($slug),
             'lead' => $description[0] ?? '',
             'details' => array_slice($description, 1),
             'related' => array_slice($related, 0, 4),

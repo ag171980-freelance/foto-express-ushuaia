@@ -15,6 +15,7 @@ final class OrderService
 {
     public const PAPERS = ['lustre' => 'Lustre', 'brillo' => 'Brillo'];
     public const BORDERS = ['sin' => 'Sin borde', 'con' => 'Con borde blanco'];
+    public const MAX_NOTE = 100;
     private const MAX_COPIES = 999;
     private const MAX_LINES = 50;
     private const MAX_PHOTOS = 1000;
@@ -27,7 +28,8 @@ final class OrderService
         private OrderRepository $orders,
         private PhotoStorage $photos,
         private PaymentMethods $payments,
-        private OrderMailer $mailer
+        private OrderMailer $mailer,
+        private DesignModels $designs
     ) {
     }
 
@@ -231,17 +233,21 @@ final class OrderService
             $photos[$token] = $this->quantity($photo['qty'] ?? 0);
         }
         $option = $this->option($product, (string) ($item['option'] ?? ''));
-        [$qty, $photos] = $this->countUnits($product, $photos, $item['qty'] ?? 0);
+        $design = $this->design($product, $item);
+        [$qty, $photos] = $design
+            ? $this->countDesigned($product, $photos, $item['qty'] ?? 0, $design['isByStore'])
+            : $this->countUnits($product, $photos, $item['qty'] ?? 0);
 
         return [
             'product' => (int) $product['id'],
             'group' => $product['id'] . '|' . ($product['kind'] === 'print' ? (string) ($item['paper'] ?? '') : ($option['label'] ?? '')),
             'name' => $product['title'],
-            'details' => $product['kind'] === 'print' ? $this->printDetails($product, $item) : ($option['label'] ?? ''),
+            'details' => $product['kind'] === 'print' ? $this->printDetails($product, $item) : $this->itemDetails($product, $option, $item, $design['name'] ?? ''),
             'image' => $product['image'],
             'unit' => (int) ($option['price'] ?? $product['price']),
             'qty' => $qty,
             'hasVolumeDiscount' => (bool) $product['has_volume_discount'],
+            'skipsMinimum' => (bool) $product['skips_minimum'],
             'readyHours' => (int) $product['ready_hours'],
             'photos' => $photos,
         ];
@@ -270,6 +276,30 @@ final class OrderService
         return [$qty, []];
     }
 
+    /** El diseño que eligió el cliente, o null si el producto no se diseña en la web. */
+    private function design(array $product, array $item): ?array
+    {
+        $model = is_string($item['model'] ?? null) ? $item['model'] : '';
+        $isByStore = $model === DesignModels::BY_STORE;
+        $name = $isByStore ? 'a cargo del local' : $this->designs->name($product['slug'], $model);
+        $hasDesigns = $this->designs->for($product['slug']) !== null;
+        if ($hasDesigns ? $name === null : $model !== '') {
+            throw new HttpException(409, "Cambiaron los diseños de {$product['title']}. Volvé al carrito y agregala de nuevo.");
+        }
+        return $hasDesigns ? ['name' => $name, 'isByStore' => $isByStore] : null;
+    }
+
+    /** La primera foto es el diseño para imprimir. La segunda es la original, que acompaña y no se imprime: va con 0 copias. */
+    private function countDesigned(array $product, array $photos, mixed $requested, bool $isByStore): array
+    {
+        if (count($photos) !== ($isByStore ? 1 : 2)) {
+            throw new HttpException(422, "Falta la foto o el diseño de {$product['title']}. Volvé al carrito y editala.");
+        }
+        $qty = $this->quantity($requested);
+        $tokens = array_keys($photos);
+        return [$qty, $isByStore ? [$tokens[0] => $qty] : [$tokens[0] => $qty, $tokens[1] => 0]];
+    }
+
     private function quantity(mixed $value): int
     {
         if (!is_int($value) || $value < 1 || $value > self::MAX_COPIES) {
@@ -289,6 +319,14 @@ final class OrderService
             }
         }
         throw new HttpException(409, "La opción elegida de {$product['title']} ya no está disponible. Volvé al carrito para cambiarla.");
+    }
+
+    /** La opción elegida, el diseño y, si el producto lo pide, el texto que escribió el cliente. */
+    private function itemDetails(array $product, ?array $option, array $item, string $design): string
+    {
+        $note = is_string($item['note'] ?? null) && $product['note_label'] !== '' ? $item['note'] : '';
+        $note = mb_substr(trim((string) preg_replace('/\s+/u', ' ', $note)), 0, self::MAX_NOTE);
+        return implode(', ', array_filter([$option['label'] ?? '', $design !== '' ? "diseño $design" : '', $note !== '' ? "con el texto “{$note}”" : ''], static fn ($part) => $part !== ''));
     }
 
     private function printDetails(array $product, array $item): string

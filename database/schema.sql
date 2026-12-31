@@ -86,6 +86,8 @@ CREATE TABLE products (
   pack_size           TINYINT UNSIGNED NOT NULL DEFAULT 1,
   is_lustre_only      TINYINT(1) NOT NULL DEFAULT 0,
   has_volume_discount TINYINT(1) NOT NULL DEFAULT 0,
+  skips_minimum       TINYINT(1) NOT NULL DEFAULT 0,
+  note_label          VARCHAR(60) NOT NULL DEFAULT '',   -- texto que escribe el cliente; vacío, no se pide
   created_at          DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (category_id) REFERENCES categories (id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

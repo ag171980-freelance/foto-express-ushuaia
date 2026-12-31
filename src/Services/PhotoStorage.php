@@ -105,7 +105,7 @@ final class PhotoStorage
     public function forOrder(int $orderId): array
     {
         $rows = $this->db->all(
-            'SELECT ph.* FROM photos ph JOIN order_items i ON i.id = ph.order_item_id WHERE i.order_id = ? ORDER BY ph.id',
+            'SELECT ph.* FROM photos ph JOIN order_items i ON i.id = ph.order_item_id WHERE i.order_id = ? ORDER BY ph.copies = 0, ph.id',
             [$orderId]
         );
         $groups = [];

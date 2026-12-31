@@ -32,4 +32,11 @@ if ($missing('admins', 'is_active')) {
 if ($missing('orders', 'paid_by')) {
     $step('Quién confirmó cada pago', 'ALTER TABLE orders ADD paid_by INT UNSIGNED NULL AFTER paid_at, ADD FOREIGN KEY (paid_by) REFERENCES admins (id) ON DELETE SET NULL');
 }
+// 31/12/2026: productos fuera de la compra mínima y texto del cliente (la frase de las tazas).
+if ($missing('products', 'skips_minimum')) {
+    $step('Productos sin compra mínima', 'ALTER TABLE products ADD skips_minimum TINYINT(1) NOT NULL DEFAULT 0 AFTER has_volume_discount');
+}
+if ($missing('products', 'note_label')) {
+    $step('Texto del cliente en un producto', "ALTER TABLE products ADD note_label VARCHAR(60) NOT NULL DEFAULT '' AFTER skips_minimum");
+}
 echo $done ? "Base actualizada.\n" : "La base ya estaba al día.\n";

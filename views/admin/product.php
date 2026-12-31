@@ -44,6 +44,7 @@ $options = [...$product['options'], ['label' => '', 'price' => null], ['label' =
     <div class="admin-checks">
       <?= $check('is_active', 'Mostrar en la tienda') ?>
       <?= $check('has_volume_discount', 'Tiene descuento por cantidad') ?>
+      <?= $check('skips_minimum', 'No cuenta para la compra mínima') ?>
       <?php if ($isPrint): ?>
         <?= $check('is_lustre_only', 'Solo en papel lustre') ?>
       <?php endif ?>
@@ -52,7 +53,7 @@ $options = [...$product['options'], ['label' => '', 'price' => null], ['label' =
 
   <?php if (!$isPrint): ?>
   <section class="panel admin-form">
-    <h2>Fotos del cliente</h2>
+    <h2>Fotos y texto del cliente</h2>
     <div class="admin-fields">
       <div class="field">
         <label for="photo_mode">¿Lleva fotos?</label>
@@ -61,6 +62,7 @@ $options = [...$product['options'], ['label' => '', 'price' => null], ['label' =
         </select>
       </div>
       <?= $input('photos_per_unit', 'Fotos por unidad', 'inputmode="numeric"', 'Solo si lleva una cantidad fija.') ?>
+      <?= $input('note_label', 'Texto que escribe el cliente', 'maxlength="60" placeholder="Frase"', 'Qué se le pide, por ejemplo una frase. Vacío, no se pide.') ?>
     </div>
   </section>
 

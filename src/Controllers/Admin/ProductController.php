@@ -17,7 +17,7 @@ final class ProductController extends AdminController
     private const EMPTY_PRODUCT = [
         'id' => 0, 'category_id' => 0, 'kind' => 'item', 'slug' => '', 'name' => '', 'price' => '', 'description' => '', 'specs' => '',
         'ready_hours' => 24, 'position' => 0, 'is_active' => 1, 'photo_mode' => 'none', 'photos_per_unit' => 0, 'option_label' => 'Color',
-        'width_cm' => 0, 'height_cm' => 0, 'window_width_cm' => 0, 'window_height_cm' => 0, 'pack_size' => 1, 'is_lustre_only' => 0, 'has_volume_discount' => 0,
+        'width_cm' => 0, 'height_cm' => 0, 'window_width_cm' => 0, 'window_height_cm' => 0, 'pack_size' => 1, 'is_lustre_only' => 0, 'has_volume_discount' => 0, 'skips_minimum' => 0, 'note_label' => '',
         'images' => [], 'options' => [],
     ];
 
@@ -132,7 +132,8 @@ final class ProductController extends AdminController
             'specs' => str_replace("\r", '', $request->input('specs')),
             'window_width_cm' => 0, 'window_height_cm' => 0, 'pack_size' => 1, 'is_lustre_only' => 0,
             'has_volume_discount' => (int) $request->inputBool('has_volume_discount'),
-            'width_cm' => 0, 'height_cm' => 0, 'photos_per_unit' => 0, 'option_label' => '',
+            'skips_minimum' => (int) $request->inputBool('skips_minimum'),
+            'width_cm' => 0, 'height_cm' => 0, 'photos_per_unit' => 0, 'option_label' => '', 'note_label' => '',
         ];
         if ($current['kind'] === 'print') {
             $cm = static fn (string $key): float => max(0, (float) str_replace(',', '.', $request->input($key)));
@@ -151,6 +152,7 @@ final class ProductController extends AdminController
             'photo_mode' => in_array($mode, ['none', 'each', 'fixed'], true) ? $mode : 'none',
             'photos_per_unit' => $mode === 'fixed' ? $request->inputInt('photos_per_unit') : 0,
             'option_label' => mb_substr($request->input('option_label'), 0, 40),
+            'note_label' => mb_substr($request->input('note_label'), 0, 60),
         ] + $data;
     }
 

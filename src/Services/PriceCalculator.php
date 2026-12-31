@@ -10,7 +10,7 @@ namespace App\Services;
 final class PriceCalculator
 {
     /**
-     * @param array[] $lines     Cada una con group (tamaño y papel), unit, qty y hasVolumeDiscount.
+     * @param array[] $lines     Cada una con group (tamaño y papel), unit, qty, hasVolumeDiscount y skipsMinimum.
      * @param array[] $discounts min_qty y percent, de menor a mayor.
      * @return array Líneas con su descuento, y los totales.
      */
@@ -41,7 +41,11 @@ final class PriceCalculator
         $volumeDiscount = array_sum(array_column($lines, 'discount'));
         $couponDiscount = self::percentOf($subtotal - $volumeDiscount, $couponPercent);
         $products = $subtotal - $volumeDiscount - $couponDiscount;
-        $minimumAdjustment = $lines ? max(0, $minOrder - $products) : 0;
+        // La compra mínima mira solo los productos que cuentan para ella.
+        $counted = array_filter($lines, static fn ($line) => !$line['skipsMinimum']);
+        $countedTotal = array_sum(array_column($counted, 'total'));
+        $countedTotal -= self::percentOf($countedTotal, $couponPercent);
+        $minimumAdjustment = $counted ? max(0, $minOrder - $countedTotal) : 0;
         $base = $products + $minimumAdjustment + $shipping + $urgent;
         $fee = self::percentOf($base, $feePercent);
 

@@ -7,7 +7,7 @@ $isTransfer = $order['payment_method'] === 'transferencia';
 <?php if ($isTransfer): ?>
   <p>Para terminar, transferí <b><?= money((int) $order['total']) ?></b> y mandanos el comprobante por WhatsApp. Empezamos cuando se acredita.</p>
   <p>
-    <?php foreach (['Alias' => 'bank_alias', 'CBU' => 'bank_cbu', 'Banco' => 'bank_name', 'Titular' => 'bank_holder'] as $label => $key): ?>
+    <?php foreach (['Alias' => 'bank_alias', bank_code_label() => 'bank_cbu', 'Banco' => 'bank_name', 'Titular' => 'bank_holder'] as $label => $key): ?>
       <?php if (setting($key)): ?><?= $label ?>: <b><?= e(setting($key)) ?></b><br><?php endif ?>
     <?php endforeach ?>
   </p>

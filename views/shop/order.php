@@ -37,9 +37,9 @@ if ($isNew) {
 $facts = [['Pedido', $order['number'], '', false]];
 $facts[] = ['Medio de pago', PaymentMethods::NAMES[$order['payment_method']], '', false];
 if ($isTransfer) {
-    foreach (['Alias' => 'bank_alias', 'CBU' => 'bank_cbu', 'Banco' => 'bank_name', 'Titular' => 'bank_holder'] as $label => $key) {
+    foreach (['Alias' => 'bank_alias', bank_code_label() => 'bank_cbu', 'Banco' => 'bank_name', 'Titular' => 'bank_holder'] as $label => $key) {
         if (setting($key)) {
-            $facts[] = [$label, (string) setting($key), '', in_array($label, ['Alias', 'CBU'], true)];
+            $facts[] = [$label, (string) setting($key), '', in_array($label, ['Alias', 'CBU', 'CVU'], true)];
         }
     }
 }

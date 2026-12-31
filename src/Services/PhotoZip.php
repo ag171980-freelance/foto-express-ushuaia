@@ -29,7 +29,7 @@ final class PhotoZip
                 if (!is_file($original)) {
                     throw new HttpException(500, "Falta el archivo de la foto {$photo['original_name']}. No se armó el ZIP para que no se pierda una copia.");
                 }
-                $name = sprintf('%s/%03d_%s_%s', $folder, $n + 1, $photo['copies'] . ($photo['copies'] == 1 ? '-copia' : '-copias'), $this->fileName($photo));
+                $name = sprintf('%s/%03d_%s_%s', $folder, $n + 1, $photo['copies'] == 0 ? 'original' : $photo['copies'] . ($photo['copies'] == 1 ? '-copia' : '-copias'), $this->fileName($photo));
                 $zip->addFile($original, $name);
                 $zip->setCompressionName($name, ZipArchive::CM_STORE);   // las fotos ya están comprimidas
             }

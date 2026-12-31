@@ -5,6 +5,8 @@ import { $$, esc, lcFirst, money, plural, prefersReduced } from './core/dom.js';
 import { PAPERS, borderName, productBySlug, shop } from './core/shop.js';
 import { local } from './core/storage.js';
 
+/** Modelo que se guarda cuando el diseño lo arma el local. */
+export const BY_STORE = 'local';
 export const PICKUP = 'retiro';
 const EMPTY = { items: [], coupon: null, zone: null, zip: '', urgent: false };
 
@@ -31,6 +33,13 @@ export function clearCart() {
 
 export const newItemId = () => 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
+/** Nombre del diseño elegido, o vacío si el producto no se diseña en la web o ese modelo ya no está. */
+export function designName(item, product) {
+  if (!product.design || !item.model) return '';
+  if (item.model === BY_STORE) return 'a cargo del local';
+  return product.design.models.find((m) => m.id === item.model)?.name ?? '';
+}
+
 /** Quita lo que ya no se vende. Devuelve los nombres de lo que se sacó. */
 export function dropUnavailable() {
   const cart = getCart();
@@ -38,7 +47,8 @@ export function dropUnavailable() {
   let changed = false;
   cart.items = cart.items.filter((item) => {
     const product = productBySlug(item.slug);
-    const ok = product && (!product.options.length || product.options.some((o) => o.label === item.option));
+    const isDesignOk = product?.design ? designName(item, product) !== '' : !item?.model;
+    const ok = product && isDesignOk && (!product.options.length || product.options.some((o) => o.label === item.option));
     if (!ok) removed.push(item.title);
     else if (product.kind === 'print' && item.paper !== 'lustre' && (product.lustreOnly || !PAPERS[item.paper])) {
       item.paper = 'lustre';
@@ -62,7 +72,7 @@ export const selectedZone = (cart) => shop.zones.find((z) => z.id === cart.zone)
 export function priceCart(cart) {
   const lines = cart.items.map((item) => {
     const product = productBySlug(item.slug);
-    return { item, product, group: `${item.slug}|${item.paper ?? item.option ?? ''}`, unit: unitPrice(product, item.option), qty: itemQty(item), discount: product.discount };
+    return { item, product, group: `${item.slug}|${item.paper ?? item.option ?? ''}`, unit: unitPrice(product, item.option), qty: itemQty(item), discount: product.discount, skipsMinimum: product.skipsMinimum };
   });
   return calculate(lines, {
     tiers: shop.tiers,
@@ -83,8 +93,10 @@ export function countLabel(cart) {
   return [copies && plural(copies, 'copia', 'copias'), products && plural(products, 'producto', 'productos')].filter(Boolean).join(' y ');
 }
 
-/** "Lustre, sin borde" o "Negro" */
+/** "Lustre, sin borde", "Negro" o "Blanca, diseño Corazón" */
 export function itemDetails(item, product) {
+  const design = designName(item, product);
+  if (design) return [item.option, `diseño ${design}`].filter(Boolean).join(', ');
   return product.kind === 'print' ? `${PAPERS[item.paper]}, ${lcFirst(borderName(product, item.border))}` : item.option || '';
 }
 

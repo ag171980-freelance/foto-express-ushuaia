@@ -59,7 +59,7 @@ $whatsapp = whatsapp_url($whatsappText, str_starts_with($phone, '54') ? $phone :
               <?php foreach ($itemPhotos as $photo): ?>
                 <li>
                   <a data-download href="<?= url("/admin/fotos/{$photo['id']}") ?>" title="Descargar <?= e($photo['original_name']) ?>"><img src="<?= url("/foto/{$photo['token']}") ?>" alt="<?= e($photo['original_name']) ?>" loading="lazy"></a>
-                  <span><?= plural((int) $photo['copies'], 'copia', 'copias') ?></span>
+                  <span><?= $photo['copies'] > 0 ? plural((int) $photo['copies'], 'copia', 'copias') : 'Foto original' ?></span>
                 </li>
               <?php endforeach ?>
             </ul>

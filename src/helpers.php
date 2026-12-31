@@ -75,6 +75,12 @@ function money(int|float $amount): string
     return "$\u{00A0}" . number_format((float) $amount, 0, ',', '.');
 }
 
+/** Las cuentas de billeteras, como Mercado Pago, tienen CVU: empieza con 000. */
+function bank_code_label(): string
+{
+    return str_starts_with((string) setting('bank_cbu'), '000') ? 'CVU' : 'CBU';
+}
+
 /** ¿Hay envíos a domicilio? Sin zonas activas solo se retira en la sucursal, y la web no los menciona. */
 function has_shipping(): bool
 {

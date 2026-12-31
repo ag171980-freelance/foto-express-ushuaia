@@ -577,6 +577,8 @@ p { margin: 0; }
 .bulk-row { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; justify-content: space-between; padding-top: 16px; margin-top: 4px; }
 
 .size-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.size-chips.is-wide { grid-template-columns: repeat(2, 1fr); }
+.size-chips.is-wide .size-chip { align-content: center; }
 .size-chip { position: relative; cursor: pointer; padding: .6rem .5rem; border-radius: var(--r-ctl); border: 1.5px solid var(--line); background: var(--surface); text-align: center; display: grid; gap: 0; transition: border-color .2s, background .2s; }
 .size-chip input { position: absolute; opacity: 0; }
 .size-chip strong { font-size: .98rem; font-stretch: 108%; }
@@ -1070,7 +1072,7 @@ h2 .i-pin { width: 1em; height: 1em; vertical-align: -0.12em; }
 
 @media (min-width: 900px) {
   .pd { grid-template-columns: 1.1fr 1fr; gap: 48px; padding-top: 24px; }
-  .pd-gallery { position: sticky; top: calc(var(--header-h) + 20px); }
+  .pd-gallery { align-self: start; position: sticky; top: calc(var(--header-h) + 20px); }
   .pd-thumbs { grid-auto-columns: 84px; }
 }
 @media (min-width: 1024px) { .pd-related .products.is-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
@@ -1714,3 +1716,31 @@ img.avatar { object-fit: cover; }
 /* El nombre va en dos líneas en celulares: en una sola, el botón del menú quedaba afuera de la pantalla. */
 @media (max-width: 430px) { .site-header .brand { flex-shrink: 1; } .site-header .brand-name { max-width: 7.6em; line-height: 1.12; text-wrap: balance; } }
 @media (max-width: 359px) { .done-items { padding: 12px; } .done-items li { gap: .6rem; } .done-items ul, .done-items small { font-size: .88rem; } .done-thumb { flex-basis: 42px; height: 42px; } }
+
+/* ---------- Diseñador de tazas (designer.js) ---------- */
+#mug-3d, #mug-flat { position: absolute; inset: 0; width: 100%; height: 100%; }
+#mug-3d { background: radial-gradient(circle at 50% 45%, #fdfdfe 20%, #dedee5); cursor: grab; touch-action: pan-y; }
+#mug-3d:active { cursor: grabbing; }
+#mug-3d:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; border-radius: var(--r-surf); }
+@media (prefers-reduced-motion: no-preference) { #mug-3d { animation: pd-fade .5s var(--ease); } }
+.mug-turn { justify-self: center; }
+.mug-note { margin: 0; text-align: center; font-size: .95rem; color: var(--muted); }
+.model-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.model-card { position: relative; display: grid; gap: .4rem; align-content: start; padding: 6px 6px 8px; border: 1.5px solid var(--line); border-radius: var(--r-ctl); background: var(--surface); font-size: .92rem; font-weight: 600; line-height: 1.3; cursor: pointer; transition: border-color .2s, background .2s; }
+.model-card input { position: absolute; opacity: 0; }
+.model-card canvas { width: 100%; height: auto; border-radius: 5px; box-shadow: 0 0 0 1px var(--line); }
+.model-card > span { padding-inline: 4px; }
+.model-card:hover { border-color: var(--line-strong); }
+.model-card:has(input:checked) { border-color: var(--text); background: var(--surface-2); box-shadow: 0 0 0 1px var(--text); }
+.model-card:has(input:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+.model-card.is-store { grid-column: 1 / -1; padding: 12px 10px; }
+.model-card.is-store > span { color: var(--muted); font-weight: 500; }
+.model-card.is-store strong { display: block; color: var(--text); }
+#design-flat { display: block; width: 100%; height: auto; border-radius: var(--r-ctl); box-shadow: 0 0 0 1px var(--line-strong); cursor: grab; touch-action: none; }
+#design-flat:active { cursor: grabbing; }
+#design-flat:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.design-zoom { display: grid; grid-template-columns: auto 1fr; gap: .9rem; align-items: center; font-weight: 600; font-size: .95rem; }
+.design-zoom input { width: 100%; height: 32px; accent-color: var(--text); cursor: pointer; }
+.design-warning { display: flex; gap: .5rem; align-items: flex-start; margin: 0; font-size: .92rem; font-weight: 600; }
+.design-warning i { flex-shrink: 0; margin-top: .15rem; font-size: 1.1rem; }
+.design-editor .field-help { margin: 0; }

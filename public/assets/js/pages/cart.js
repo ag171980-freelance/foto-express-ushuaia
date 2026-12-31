@@ -1,6 +1,6 @@
 /* Carrito: productos, entrega, cupón y total. */
 import {
-  PICKUP, countLabel, dropUnavailable, getCart, itemDetails, priceCart, saveCart, totalsHTML, zonesFor,
+  BY_STORE, PICKUP, countLabel, dropUnavailable, getCart, itemDetails, priceCart, saveCart, totalsHTML, zonesFor,
 } from '../cart.js';
 import { post } from '../core/api.js';
 import { $, esc, icon, money, plural, scrollBehavior, toast } from '../core/dom.js';
@@ -24,10 +24,13 @@ function itemHTML(line) {
   const { item, product } = line;
   const isPrint = product.kind === 'print';
   const next = product.discount ? nextTier(line.groupQty, shop.tiers) : null;
-  const thumbs = item.photos.length
+  const isDesigned = item.model && item.model !== BY_STORE;
+  const thumbs = isDesigned
+    ? `<span class="tp tp-prod"><img src="${esc(item.photos[0].src)}" alt=""></span>`
+    : item.photos.length
     ? item.photos.slice(0, 3).map((p) => `<span class="tp"><img src="${esc(p.src)}" alt=""></span>`).join('')
     : `<span class="tp tp-prod"><img src="${esc(product.image)}" alt=""></span>`;
-  const tags = [...itemDetails(item, product).split(', '), item.photos.length && plural(item.photos.length, 'foto', 'fotos')].filter(Boolean);
+  const tags = [...itemDetails(item, product).split(', '), !isDesigned && item.photos.length && plural(item.photos.length, 'foto', 'fotos'), item.note && `“${item.note}”`].filter(Boolean);
   const details = [
     [isPrint ? 'Copias' : 'Cantidad', line.qty],
     ['Precio por unidad', money(line.unit)],
@@ -60,7 +63,8 @@ function itemHTML(line) {
 }
 
 function minimumHTML(price) {
-  if (!shop.minOrder) return '';
+  if (!shop.minOrder || !price.usesMinimum) return '';
+  const outside = [...new Set(price.lines.filter((l) => l.skipsMinimum).map((l) => l.product.title))].join(' ni ');
   if (!price.minimumAdjustment) return `<div class="min-ok">${icon('check-circle')}Superaste la compra mínima de ${money(shop.minOrder)}.</div>`;
   return `
     <div class="min-alert" role="status">
@@ -68,10 +72,10 @@ function minimumHTML(price) {
         ${icon('warning-circle')}
         <div>
           <strong>La compra mínima es de ${money(shop.minOrder)}</strong>
-          <p>Tus productos suman ${money(price.products)}. Si no agregás nada más, se cobra igual ${money(shop.minOrder)}: te faltan ${money(price.minimumAdjustment)} para aprovecharlos.</p>
+          <p>${outside ? `Sin contar ${esc(outside)}, tus` : 'Tus'} productos suman ${money(price.countedTotal)}. Si no agregás nada más, se cobra igual ${money(shop.minOrder)}: te faltan ${money(price.minimumAdjustment)} para aprovecharlos.</p>
         </div>
       </div>
-      <div class="min-bar" aria-hidden="true"><span style="width:${Math.min(100, Math.round(price.products / shop.minOrder * 100))}%"></span></div>
+      <div class="min-bar" aria-hidden="true"><span style="width:${Math.min(100, Math.round(price.countedTotal / shop.minOrder * 100))}%"></span></div>
       <div><a class="btn btn-dark btn-sm" href="${url('/revelar')}">${icon('plus')}Agregar más fotos</a></div>
     </div>`;
 }
@@ -152,11 +156,12 @@ function render() {
   document.body.classList.toggle('has-paybar', cart.items.length > 0);
   if (!cart.items.length) { root.innerHTML = emptyHTML(); return; }
   const price = priceCart(cart);
+  const minimum = minimumHTML(price);
   const whatsapp = whatsappUrl('Hola, tengo una duda con mi pedido.');
   root.innerHTML = `
     <div class="co-grid">
       <div>
-        <section class="co-section" aria-label="Compra mínima">${minimumHTML(price)}</section>
+        ${minimum ? `<section class="co-section" aria-label="Compra mínima">${minimum}</section>` : ''}
         <section class="co-section" aria-labelledby="h-items">
           <h2 id="h-items">Productos <span class="muted">${countLabel(cart)}</span></h2>
           <div>${price.lines.map(itemHTML).join('')}</div>
@@ -269,7 +274,7 @@ async function dropExpiredPhotos() {
 
 export function init() {
   const removed = dropUnavailable();
-  if (removed.length) toast(`Ya no está a la venta: ${removed.join(', ')}.`, 'error');
+  if (removed.length) toast(`Cambió o ya no está a la venta: ${removed.join(', ')}.`, 'error');
   root.addEventListener('click', onClick);
   root.addEventListener('change', onChange);
   root.addEventListener('submit', onSubmit);

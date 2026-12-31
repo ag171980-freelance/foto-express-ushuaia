@@ -31,6 +31,7 @@ return static function (Router $r): void {
     $r->post('/api/fotos', [PhotoController::class, 'upload']);
     $r->post('/api/fotos/vigentes', [PhotoController::class, 'available']);
     $r->get('/foto/{token}', [PhotoController::class, 'thumb']);
+    $r->get('/foto/{token}/original', [PhotoController::class, 'original']);
     $r->post('/api/cupon', [CheckoutController::class, 'coupon']);
     $r->post('/api/pedidos', [CheckoutController::class, 'place']);
     $r->get('/api/resenas', [ReviewController::class, 'index']);
