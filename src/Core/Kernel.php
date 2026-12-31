@@ -39,8 +39,17 @@ final class Kernel
         (require ROOT . '/src/routes.php')($router);
         [[$class, $action], $params] = $router->match($request->method, $request->path);
 
-        if ($this->needsAdmin($request->path) && !$this->container->get(AdminAuth::class)->user()) {
-            return Response::redirect('/admin/ingresar');
+        if ($this->needsAdmin($request->path)) {
+            $auth = $this->container->get(AdminAuth::class);
+            if (!$auth->user()) {
+                return Response::redirect('/admin/ingresar');
+            }
+            if (!$auth->canRun($class, $action, $params)) {
+                if ($request->path === '/admin' && $request->method !== 'POST') {   // el inicio del panel son los pedidos: va a la primera sección que sí puede ver
+                    return Response::redirect($auth->home());
+                }
+                throw new HttpException(403, 'Tu cuenta no tiene permiso para esto. Pedíselo al dueño del local.');
+            }
         }
         if ($request->method === 'POST') {
             $this->checkPost($request);
@@ -70,7 +79,7 @@ final class Kernel
             return Response::json(['error' => $message] + $data, $status);
         }
         try {
-            $html = $this->view->render('errors/error', ['title' => 'Error', 'status' => $status, 'message' => $message]);
+            $html = $this->view->render('errors/error', ['title' => 'Error', 'status' => $status, 'message' => $message, 'inPanel' => $this->needsAdmin($request->path)]);
         } catch (Throwable) {
             $html = '<h1>Error</h1><p>' . e($message) . '</p>';   // por ejemplo, sin conexión a la base
         }

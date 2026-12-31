@@ -89,13 +89,13 @@ final class OrderService
     }
 
     /** Pasa al estado que sigue y le avisa al cliente cuando corresponde. */
-    public function advance(array $order): OrderStatus
+    public function advance(array $order, int $adminId): OrderStatus
     {
         $next = $order['state']->next((bool) $order['is_pickup']) ?? throw new HttpException(409, 'El pedido ya está terminado.');
-        $this->db->transaction(function () use ($order, $next) {
+        $this->db->transaction(function () use ($order, $next, $adminId) {
             $this->orders->setStatus((int) $order['id'], $next);
             if ($next === OrderStatus::InProduction) {   // se imprime recién cuando está pago
-                $this->orders->markPaid((int) $order['id']);
+                $this->orders->markPaid((int) $order['id'], $adminId);
             }
         });
         $this->mailer->statusChanged($order, $next);

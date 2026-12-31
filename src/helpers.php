@@ -7,6 +7,8 @@ use App\Core\Config;
 use App\Core\Container;
 use App\Core\Session;
 use App\Repositories\SalesRepository;
+use App\Services\AdminAuth;
+use App\Services\Permission;
 use App\Services\Settings;
 
 /** Sin argumentos o con el contenedor: lo devuelve. Con una clase: devuelve su instancia. */
@@ -147,6 +149,12 @@ function ini_bytes(string $key): int
 function icon(string $name, bool $filled = false): string
 {
     return '<i class="ph' . ($filled ? '-fill' : '') . ' ph-' . e($name) . '" aria-hidden="true"></i>';
+}
+
+/** ¿La cuenta que ingresó al panel tiene este acceso? Se usa para no mostrar botones que el servidor va a rechazar. */
+function admin_can(Permission $permission): bool
+{
+    return app(AdminAuth::class)->can($permission);
 }
 
 function csrf_field(): string

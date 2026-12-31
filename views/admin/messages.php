@@ -13,7 +13,7 @@
       <a class="btn btn-ghost btn-sm" href="mailto:<?= e($m['email']) ?>?subject=<?= rawurlencode('Tu consulta a ' . setting('name')) ?>"><?= icon('envelope-simple') ?><?= e($m['email']) ?></a>
       <?php if ($m['phone']): ?><a class="btn btn-ghost btn-sm" href="tel:<?= e(digits($m['phone'])) ?>"><?= icon('phone') ?><?= e($m['phone']) ?></a><?php endif ?>
       <form method="post" action="<?= url("/admin/consultas/{$m['id']}/leida") ?>"><?= csrf_field() ?><button class="link-btn" type="submit"><?= $m['is_read'] ? 'Marcar como no leída' : 'Marcar como leída' ?></button></form>
-      <form method="post" action="<?= url("/admin/consultas/{$m['id']}/borrar") ?>" data-confirm="¿Borrar la consulta de <?= e($m['name']) ?>?"><?= csrf_field() ?><button class="link-btn is-danger" type="submit">Borrar</button></form>
+      <?php if (admin_can(App\Services\Permission::MessagesDelete)): ?><form method="post" action="<?= url("/admin/consultas/{$m['id']}/borrar") ?>" data-confirm="¿Borrar la consulta de <?= e($m['name']) ?>?"><?= csrf_field() ?><button class="link-btn is-danger" type="submit">Borrar</button></form><?php endif ?>
     </div>
   </article>
 <?php endforeach ?>

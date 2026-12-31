@@ -12,8 +12,6 @@ use App\Services\Maintenance;
 
 final class AuthController extends AdminController
 {
-    private const MIN_PASSWORD = 10;
-
     public function __construct(private AdminAuth $auth, private View $view, private Session $session, private Maintenance $maintenance)
     {
     }
@@ -47,7 +45,7 @@ final class AuthController extends AdminController
     {
         $new = $request->input('new');
         $errors = match (true) {
-            mb_strlen($new) < self::MIN_PASSWORD || strlen($new) > 72 => ['new' => 'Usá al menos ' . self::MIN_PASSWORD . ' caracteres.'],
+            !AdminAuth::isValidPassword($new) => ['new' => AdminAuth::PASSWORD_RULE],
             $new !== $request->input('repeat') => ['repeat' => 'Las contraseñas no coinciden.'],
             !$this->auth->changePassword($request->input('current'), $new) => ['current' => 'No es tu contraseña actual.'],
             default => [],

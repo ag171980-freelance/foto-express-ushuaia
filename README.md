@@ -18,6 +18,8 @@ PHP_CLI_SERVER_WORKERS=4 php -d upload_max_filesize=40M -d post_max_size=45M -S 
 - Tienda: http://127.0.0.1:8090
 - Panel: http://127.0.0.1:8090/admin
 
+Si la base ya existía, después de traer cambios: `php bin/actualizar.php`. Agrega lo que falte sin tocar los datos.
+
 En local los mails no salen: quedan en `storage/logs/mails.log`.
 
 `php bin/instalar.php --de-cero` borra **todo**, pedidos incluidos, y vuelve a los datos de ejemplo.
@@ -54,6 +56,10 @@ Para sumar un texto editable alcanza con agregarlo en `config/settings.php` y us
 **Retiro y envíos.** Sin zonas de envío activas, solo se retira en la sucursal y la web no menciona envíos. Hoy están Tolhuin y Río Grande, por código postal; se cambian en el panel.
 
 **Pagos.** Transferencia, y efectivo o tarjeta en la sucursal. Se activan en el panel, en Métodos de pago (`src/Controllers/Admin/PaymentController.php`); las reglas de cada uno están en `src/Services/PaymentMethods.php`.
+
+**Cuentas del panel.** Hay dos roles. El superadmin (el dueño) ve y cambia todo, y crea las cuentas de rol admin en Cuentas. A cada admin le elige los accesos; vienen marcados los habituales: atender pedidos y consultas, y ver los productos sin cambiarlos. Los accesos y qué pide cada pantalla están en `src/Services/Permission.php`. Una pantalla nueva que no figure ahí queda solo para el superadmin. `php tests/permisos.php` lo comprueba.
+
+Las cuentas de superadmin se crean solo por consola, con `php bin/crear-admin.php`, que también sirve para recuperar el acceso. En cada pedido queda quién confirmó el pago (`orders.paid_by`).
 
 **Pausa.** En Condiciones de venta se apagan los pedidos (por vacaciones, por ejemplo). La web se sigue viendo, muestra una ventana con el aviso y el servidor rechaza cualquier compra.
 

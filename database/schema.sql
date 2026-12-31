@@ -13,6 +13,9 @@ CREATE TABLE admins (
   name          VARCHAR(80)  NOT NULL,
   email         VARCHAR(190) NOT NULL UNIQUE,
   password_hash VARCHAR(255) NOT NULL,
+  role          ENUM('superadmin','admin') NOT NULL DEFAULT 'admin',
+  permissions   VARCHAR(255) NOT NULL DEFAULT '',   -- accesos de un admin, ver src/Services/Permission.php
+  is_active     TINYINT(1)   NOT NULL DEFAULT 1,
   created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -185,11 +188,13 @@ CREATE TABLE orders (
   internal_note      TEXT NOT NULL,
   printed_at         DATETIME NULL,
   paid_at            DATETIME NULL,
+  paid_by            INT UNSIGNED NULL,   -- cuenta del panel que confirmó el pago
   created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY status_date (status, created_at),
   KEY paid (paid_at),
   KEY customer (customer_id),
-  FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE SET NULL
+  FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE SET NULL,
+  FOREIGN KEY (paid_by) REFERENCES admins (id) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE order_items (

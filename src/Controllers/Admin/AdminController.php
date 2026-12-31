@@ -8,6 +8,7 @@ use App\Core\Session;
 use App\Core\View;
 use App\Repositories\ContentRepository;
 use App\Repositories\OrderRepository;
+use App\Services\AdminAuth;
 use App\Services\Settings;
 
 /** Lo que comparten las pantallas del panel. */
@@ -21,6 +22,7 @@ abstract class AdminController
             'section' => $section,
             'errors' => [],
             'flash' => app(Session::class)->pullFlash(),
+            'user' => app(AdminAuth::class)->user(),
             'settingGroups' => app(Settings::class)->groups(),
             'openOrders' => ($counts['pago'] ?? 0) + ($counts['produccion'] ?? 0),
             'unreadMessages' => app(ContentRepository::class)->unreadMessages(),

@@ -16,6 +16,20 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && isNavOpen()) { setNav(false); menu.focus(); }
 });
 
+// Pie del menú: al tocar el nombre aparece "Cambiar contraseña". Se cierra al tocar otra cosa.
+function setAccount(open) {
+  const button = $('.nav-user');
+  if (open === (button.getAttribute('aria-expanded') === 'true')) return;
+  button.setAttribute('aria-expanded', String(open));
+  togglePanel($('#nav-more'), open);
+}
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.nav-user')) setAccount($('.nav-user').getAttribute('aria-expanded') !== 'true');
+  else if (!e.target.closest('.nav-account')) setAccount(false);
+});
+// El menú tiene su propio desplazamiento: al cargar, la sección actual queda a la vista.
+$('.nav-links [aria-current]')?.scrollIntoView({ block: 'nearest' });
+
 // Lo que no se puede deshacer pregunta antes. El segundo envío se bloquea.
 document.addEventListener('submit', (e) => {
   const form = e.target;
@@ -34,6 +48,21 @@ document.addEventListener('click', (e) => {
   row.querySelectorAll('input').forEach((input) => { input.value = ''; });
   list.append(row);
   $('input', row).focus();
+});
+
+/* ---------- Accesos de una cuenta ----------
+   "pedidos.cancelar" depende de "pedidos": marcarlo marca la sección, y quitar la sección lo quita. */
+document.addEventListener('change', (e) => {
+  if (e.target.name !== 'permissions[]') return;
+  const { value, checked, form } = e.target;
+  $$('[name="permissions[]"]', form).forEach((box) => {
+    if (checked && value.startsWith(`${box.value}.`)) box.checked = true;
+    if (!checked && box.value.startsWith(`${value}.`)) box.checked = false;
+  });
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('#perms-default')) return;
+  $$('[name="permissions[]"]').forEach((box) => { box.checked = 'default' in box.dataset; });
 });
 
 /* ---------- Métodos de pago ---------- */
@@ -89,7 +118,12 @@ let lastRequest = 0;
 
 function syncNav(next) {
   const fresh = $$('.admin-nav a', next);
-  $$('.admin-nav a').forEach((link, i) => {
+  const links = $$('.admin-nav a');
+  if (fresh.length !== links.length) {   // le cambiaron los accesos mientras tenía el panel abierto
+    $('.admin-nav').replaceChildren(...$('.admin-nav', next).childNodes);
+    return;
+  }
+  links.forEach((link, i) => {
     link.toggleAttribute('aria-current', false);
     if (fresh[i]?.hasAttribute('aria-current')) link.setAttribute('aria-current', 'page');
     $('.nav-count', link)?.remove();

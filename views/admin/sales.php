@@ -65,7 +65,7 @@ $link = static fn (array $query): string => e(url('/admin/ventas?' . http_build_
         <tbody>
           <?php foreach ($sales as $sale): ?>
             <tr>
-              <td><a class="row-link" href="<?= url("/admin/pedidos/{$sale['id']}") ?>"><?= e($sale['number']) ?></a></td>
+              <td><?php if (admin_can(App\Services\Permission::Orders)): ?><a class="row-link" href="<?= url("/admin/pedidos/{$sale['id']}") ?>"><?= e($sale['number']) ?></a><?php else: ?><b><?= e($sale['number']) ?></b><?php endif ?></td>
               <td data-label="Cobrado"><?= date('d/m/Y H:i', strtotime($sale['paid_at'])) ?></td>
               <td data-label="Cliente"><?= e("{$sale['first_name']} {$sale['last_name']}") ?></td>
               <td data-label="Forma de pago"><?= e(PaymentMethods::NAMES[$sale['payment_method']]) ?></td>

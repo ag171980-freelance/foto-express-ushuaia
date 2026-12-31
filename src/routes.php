@@ -95,6 +95,14 @@ return static function (Router $r): void {
     $r->get('/admin/contenido/{group}', [Admin\SettingsController::class, 'form']);
     $r->post('/admin/contenido/{group}', [Admin\SettingsController::class, 'save']);
 
+    // Cuentas del panel: solo el superadmin. El acceso que pide cada ruta está en Permission.
+    $r->get('/admin/cuentas', [Admin\AccountController::class, 'index']);
+    $r->get('/admin/cuentas/nueva', [Admin\AccountController::class, 'create']);
+    $r->get('/admin/cuentas/{id}', [Admin\AccountController::class, 'edit']);
+    $r->post('/admin/cuentas/{id}', [Admin\AccountController::class, 'save']);
+    $r->post('/admin/cuentas/{id}/clave', [Admin\AccountController::class, 'password']);
+    $r->post('/admin/cuentas/{id}/activo', [Admin\AccountController::class, 'setActive']);
+
     // Listas simples (config/listas.php): cupones, descuentos, envíos y preguntas
     $r->get('/admin/lista/{list}', [Admin\ListController::class, 'index']);
     $r->get('/admin/lista/{list}/nuevo', [Admin\ListController::class, 'create']);

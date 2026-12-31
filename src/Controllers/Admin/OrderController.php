@@ -7,10 +7,14 @@ use App\Core\HttpException;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
+use App\Repositories\AdminRepository;
 use App\Repositories\OrderRepository;
+use App\Services\AdminAuth;
 use App\Services\Maintenance;
 use App\Services\OrderMailer;
 use App\Services\OrderService;
+use App\Services\OrderStatus;
+use App\Services\Permission;
 use App\Services\PhotoStorage;
 use App\Services\PhotoZip;
 
@@ -23,7 +27,9 @@ final class OrderController extends AdminController
         private PhotoStorage $photos,
         private PhotoZip $zip,
         private Session $session,
-        private Maintenance $maintenance
+        private Maintenance $maintenance,
+        private AdminAuth $auth,
+        private AdminRepository $admins
     ) {
     }
 
@@ -47,6 +53,7 @@ final class OrderController extends AdminController
         $order = $this->order($id);
         return $this->page('order', "Pedido {$order['number']}", 'pedidos', [
             'order' => $order,
+            'paidBy' => $this->admins->name($order['paid_by']),
             'photosByItem' => $this->photos->forOrder($id),
             'whatsappText' => "Hola {$order['first_name']}. " . $this->mailer->message($order, $order['state']),
         ]);
@@ -59,7 +66,10 @@ final class OrderController extends AdminController
         if ($request->input('from') !== $order['status']) {
             return $this->back("/admin/pedidos/$id", 'El pedido ya había cambiado de estado. Revisalo.', 'info');
         }
-        $next = $this->service->advance($order);
+        if ($order['state'] === OrderStatus::AwaitingPayment && !$this->auth->can(Permission::OrdersPay)) {
+            throw new HttpException(403, 'Tu cuenta no tiene permiso para confirmar pagos. Pedíselo al dueño del local.');
+        }
+        $next = $this->service->advance($order, (int) $this->auth->user()['id']);
         return $this->back("/admin/pedidos/$id", "El pedido pasó a: {$next->label()}.");
     }
 

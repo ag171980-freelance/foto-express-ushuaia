@@ -1,14 +1,15 @@
 <?php
-/** @var array $order @var array<int, array[]> $photosByItem @var string $whatsappText */
+/** @var array $order @var array<int, array[]> $photosByItem @var string $whatsappText @var string $paidBy Quién confirmó el pago */
 use App\Services\OrderStatus;
 use App\Services\PaymentMethods;
+use App\Services\Permission;
 
 $status = $order['state'];
 $next = $status->next((bool) $order['is_pickup']);
 $photos = array_merge(...array_values($photosByItem));
 $bytes = array_sum(array_column($photos, 'size_bytes'));
 $path = "/admin/pedidos/{$order['id']}";
-$canPrint = $photos && !in_array($status, [OrderStatus::AwaitingPayment, OrderStatus::Cancelled], true);
+$canPrint = $photos && admin_can(Permission::OrdersPrinted) && !in_array($status, [OrderStatus::AwaitingPayment, OrderStatus::Cancelled], true);
 $phone = digits($order['phone']);
 $whatsapp = whatsapp_url($whatsappText, str_starts_with($phone, '54') ? $phone : '549' . ltrim($phone, '0'));
 ?>
@@ -25,14 +26,14 @@ $whatsapp = whatsapp_url($whatsappText, str_starts_with($phone, '54') ? $phone :
 </div>
 
 <div class="admin-actions panel">
-  <?php if ($next): ?>
+  <?php if ($next && ($status !== OrderStatus::AwaitingPayment || admin_can(Permission::OrdersPay))): ?>
     <form method="post" action="<?= url("$path/avanzar") ?>">
       <?= csrf_field() ?><input type="hidden" name="from" value="<?= $status->value ?>">
       <button class="btn btn-primary" type="submit"><?= icon($next->icon()) ?><?= e($next->actionLabel()) ?></button>
     </form>
   <?php endif ?>
   <a class="btn btn-ghost" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener"><i class="i-wa" aria-hidden="true"></i>Avisar por WhatsApp</a>
-  <?php if ($status->isOpen()): ?>
+  <?php if ($status->isOpen() && admin_can(Permission::OrdersCancel)): ?>
     <form method="post" action="<?= url("$path/cancelar") ?>" data-confirm="¿Cancelar el pedido <?= e($order['number']) ?>? También se borran sus fotos.">
       <?= csrf_field() ?><button class="btn btn-ghost is-danger" type="submit">Cancelar pedido</button>
     </form>
@@ -99,8 +100,8 @@ $whatsapp = whatsapp_url($whatsappText, str_starts_with($phone, '54') ? $phone :
       <h2>Pago</h2>
       <p><?= e(PaymentMethods::NAMES[$order['payment_method']]) ?></p>
       <?php if ($order['paid_at']): ?>
-        <p class="muted">Cobrado el <?= date_es($order['paid_at'], true) ?>.</p>
-      <?php elseif ($order['payment_method'] === 'local' && $order['state']->isOpen()): ?>
+        <p class="muted">Cobrado el <?= date_es($order['paid_at'], true) ?>.<?= $paidBy !== '' ? ' Lo confirmó ' . e($paidBy) . '.' : '' ?></p>
+      <?php elseif ($order['payment_method'] === 'local' && $order['state']->isOpen() && admin_can(Permission::OrdersPay)): ?>
         <p class="muted">Paga en la sucursal. Confirmá el pago cuando lo cobres, así pasa a producción.</p>
       <?php endif ?>
       <?= $this->partial('partials/order-totals', ['order' => $order]) ?>

@@ -1,14 +1,17 @@
 <?php
 /** @var array $products @var array $categories @var ?array $selected La categoría elegida, o null si se ven todas */
 $slug = $selected['slug'] ?? '';
+$canEdit = admin_can(App\Services\Permission::ProductsEdit);
 $total = array_sum(array_column($categories, 'total_count'));
 ?>
 <div class="admin-head">
   <h1>Productos</h1>
+  <?php if ($canEdit): ?>
   <div class="admin-badges">
     <a class="btn btn-ghost" href="<?= url('/admin/productos/nuevo?tipo=tamano&categoria=' . $slug) ?>"><?= icon('plus') ?>Tamaño de copia</a>
     <a class="btn btn-primary" href="<?= url('/admin/productos/nuevo?categoria=' . $slug) ?>"><?= icon('plus') ?>Producto</a>
   </div>
+  <?php endif ?>
 </div>
 
 <nav class="admin-tabs" aria-label="Filtrar por categoría">
@@ -29,10 +32,10 @@ $total = array_sum(array_column($categories, 'total_count'));
         <tbody>
           <?php foreach ($items as $p): ?>
             <tr<?= $p['is_active'] ? '' : ' class="is-off"' ?>>
-              <td><div class="admin-product"><?php if ($p['image']): ?><img src="<?= asset($p['image']) ?>" alt="" width="44" height="44" loading="lazy"><?php endif ?><a class="row-link" href="<?= url("/admin/productos/{$p['id']}") ?>"><?= e($p['title']) ?></a></div></td>
+              <td><div class="admin-product"><?php if ($p['image']): ?><img src="<?= asset($p['image']) ?>" alt="" width="44" height="44" loading="lazy"><?php endif ?><?php if ($canEdit): ?><a class="row-link" href="<?= url("/admin/productos/{$p['id']}") ?>"><?= e($p['title']) ?></a><?php else: ?><b><?= e($p['title']) ?></b><?php endif ?></div></td>
               <td class="num"><?= money((int) $p['price']) ?></td>
               <td><?= $p['is_active'] ? 'Visible' : 'Oculto' ?></td>
-              <td class="num"><form method="post" action="<?= url("/admin/productos/{$p['id']}/visible") ?>"><?= csrf_field() ?><input type="hidden" name="categoria" value="<?= e($slug) ?>"><button class="link-btn" type="submit"><?= $p['is_active'] ? 'Ocultar' : 'Mostrar' ?></button></form></td>
+              <td class="num"><?php if ($canEdit): ?><form method="post" action="<?= url("/admin/productos/{$p['id']}/visible") ?>"><?= csrf_field() ?><input type="hidden" name="categoria" value="<?= e($slug) ?>"><button class="link-btn" type="submit"><?= $p['is_active'] ? 'Ocultar' : 'Mostrar' ?></button></form><?php endif ?></td>
             </tr>
           <?php endforeach ?>
         </tbody>

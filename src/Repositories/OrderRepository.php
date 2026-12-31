@@ -92,9 +92,9 @@ final class OrderRepository
         $this->db->update('orders', ['status' => $status->value], $id);
     }
 
-    public function markPaid(int $id): void
+    public function markPaid(int $id, int $adminId): void
     {
-        $this->db->update('orders', ['paid_at' => date('Y-m-d H:i:s')], $id);
+        $this->db->update('orders', ['paid_at' => date('Y-m-d H:i:s'), 'paid_by' => $adminId], $id);
     }
 
     public function markPrinted(int $id): void
