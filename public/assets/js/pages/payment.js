@@ -2,8 +2,11 @@
 import { PICKUP, clearCart, getCart, priceCart, selectedZone, summaryHTML } from '../cart.js';
 import { post } from '../core/api.js';
 import { $, esc, money } from '../core/dom.js';
+import { isEmail, setFieldError } from '../core/forms.js';
 import { shop, url } from '../core/shop.js';
 import { session } from '../core/storage.js';
+
+const ONLINE = 'mercadopago';
 
 /** Solo lo que el servidor necesita: los precios los pone él. */
 const toOrderItem = ({ slug, qty, option, paper, border, note, model, photos }) => ({
@@ -28,7 +31,7 @@ export function init() {
         <label class="opt-card">
           <input type="radio" name="payment" value="${p.id}" ${disabled ? 'disabled' : ''}>
           <span class="radio" aria-hidden="true"></span>
-          <i class="ph ph-${p.icon} opt-icon" aria-hidden="true"></i>
+          ${p.image ? `<img class="opt-logo" src="${p.image}" alt="" width="30" height="28">` : `<i class="ph ph-${p.icon} opt-icon" aria-hidden="true"></i>`}
           <span class="opt-body"><strong>${esc(p.name)}</strong><span>${disabled ? 'Solo si retirás en sucursal.' : esc(p.detail)}</span></span>
         </label>`;
     }).join('');
@@ -50,11 +53,15 @@ export function init() {
       </div>`;
   }
 
+  /** Mercado Pago necesita un correo: si no lo dejó en sus datos, se pide acá. */
+  const emailInput = $('#f-pay-email');
+  const needsEmail = () => payment === ONLINE && !isEmail(buyer.email ?? '');
+
   function setBusy(busy) {
     button.disabled = busy;
     button.innerHTML = busy
       ? '<span class="btn-spin" aria-hidden="true"></span>Confirmando'
-      : `<span class="btn-pay">Confirmar pedido <span class="nw">de <b>${money(price.total)}</b></span></span>`;
+      : `<span class="btn-pay">${payment === ONLINE ? 'Ir a pagar' : 'Confirmar pedido <span class="nw">de'} <b>${money(price.total)}</b>${payment === ONLINE ? '' : '</span>'}</span>`;
   }
 
   function showError(message) {
@@ -62,7 +69,15 @@ export function init() {
     $('#pay-error').hidden = !message;
   }
 
-  $('#pay-options').addEventListener('change', (e) => { payment = e.target.value; showError(''); });
+  $('#pay-options').addEventListener('change', (e) => {
+    payment = e.target.value;
+    showError('');
+    $('#pay-email').hidden = !needsEmail();
+    if (!button.disabled) setBusy(false);
+  });
+  emailInput.addEventListener('input', () => setFieldError(emailInput, ''));
+  // Si vuelve atrás desde Mercado Pago, el navegador puede mostrar esta página como la dejó: va a la del pedido.
+  addEventListener('pageshow', (e) => { if (e.persisted && !getCart().items.length) location.reload(); });
 
   $('#pay-form').addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -71,18 +86,32 @@ export function init() {
       $('#pay-options input:not(:disabled)')?.focus();
       return;
     }
+    const data = { ...buyer };
+    if (needsEmail()) {
+      data.email = emailInput.value.trim();
+      if (!isEmail(data.email)) {
+        setFieldError(emailInput, data.email ? 'Revisá el correo: parece incompleto.' : 'Escribí tu correo.');
+        emailInput.focus();
+        return;
+      }
+    }
     setBusy(true);
     try {
-      const { redirect } = await post('/api/pedidos', {
+      const { redirect, pay } = await post('/api/pedidos', {
         items: cart.items.map(toOrderItem),
         delivery: { zone: cart.zone, zip: cart.zip, urgent: cart.urgent },
         coupon: cart.coupon?.code ?? '',
-        buyer,
+        buyer: data,
         payment,
         total: price.total,
       });
       clearCart();
-      location.replace(redirect);
+      if (pay) {
+        history.replaceState(null, '', redirect);   // "atrás" desde Mercado Pago muestra el pedido, no un carrito vacío
+        location.href = pay;
+      } else {
+        location.replace(redirect);
+      }
     } catch (error) {
       setBusy(false);
       showError(error.message);

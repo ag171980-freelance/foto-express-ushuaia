@@ -11,6 +11,8 @@ use App\Repositories\AdminRepository;
 use App\Repositories\OrderRepository;
 use App\Services\AdminAuth;
 use App\Services\Maintenance;
+use App\Services\MercadoPagoPayments;
+use App\Services\OrderExport;
 use App\Services\OrderMailer;
 use App\Services\OrderService;
 use App\Services\OrderStatus;
@@ -29,7 +31,9 @@ final class OrderController extends AdminController
         private Session $session,
         private Maintenance $maintenance,
         private AdminAuth $auth,
-        private AdminRepository $admins
+        private AdminRepository $admins,
+        private MercadoPagoPayments $mercadoPago,
+        private OrderExport $export
     ) {
     }
 
@@ -45,17 +49,49 @@ final class OrderController extends AdminController
             'text' => $text,
             'counts' => $this->orders->countByStatus(),
             'usedBytes' => $this->photos->usedBytes(),
+            'toReview' => $this->mercadoPago->ordersToReview(),
         ]);
+    }
+
+    /** Baja en Excel o en PDF los pedidos que se están viendo, de todas las páginas. */
+    public function export(Request $request, string $format): Response
+    {
+        $text = $request->query('buscar');
+        $status = $text !== '' ? 'todos' : $request->query('estado', 'abiertos');
+        $orders = $this->orders->export($status, $text);
+        if (!$orders) {
+            return $this->back('/admin', 'No hay pedidos para exportar.', 'info');
+        }
+        $this->session->release();
+        set_time_limit(0);
+        $label = $text !== '' ? "Pedidos con «{$text}»" : match ($status) {
+            'abiertos' => 'Pedidos abiertos',
+            'todos' => 'Todos los pedidos',
+            default => 'Pedidos, ' . lc_first(OrderStatus::tryFrom($status)?->label() ?? 'todos'),
+        };
+        [$file, $extension] = match ($format) {
+            'excel' => [$this->export->excel($orders), 'xlsx'],
+            'pdf' => [$this->export->pdf($orders, $label), 'pdf'],
+            default => throw HttpException::notFound(),
+        };
+        $name = 'Pedidos ' . ($text !== '' ? slugify($text) : (OrderStatus::tryFrom($status) ? slugify(OrderStatus::from($status)->label()) : $status));
+        return Response::download($file, "$name " . date('Y-m-d') . ".$extension", deleteAfter: true);
     }
 
     public function show(Request $request, int $id): Response
     {
+        $this->mercadoPago->refresh($this->order($id));
         $order = $this->order($id);
+        $isUnpaidOnline = $order['payment_method'] === MercadoPagoPayments::METHOD && $order['state'] === OrderStatus::AwaitingPayment;
         return $this->page('order', "Pedido {$order['number']}", 'pedidos', [
             'order' => $order,
             'paidBy' => $this->admins->name($order['paid_by']),
             'photosByItem' => $this->photos->forOrder($id),
-            'whatsappText' => "Hola {$order['first_name']}. " . $this->mailer->message($order, $order['state']),
+            'whatsappText' => "Hola {$order['first_name']}. " . $this->mailer->message($order, $order['state'])
+                . ($isUnpaidOnline ? ' Podés pagarlo acá: ' . absolute_url("/pedido/{$order['token']}") : ''),
+            'payStage' => $isUnpaidOnline ? $this->mercadoPago->stage($order) : '',
+            'reviews' => $this->mercadoPago->reviews($id),
+            'receipt' => $this->mercadoPago->receipt($id),
         ]);
     }
 
@@ -83,6 +119,13 @@ final class OrderController extends AdminController
     {
         $this->service->cancel($this->order($id));
         return $this->back("/admin/pedidos/$id", 'Cancelaste el pedido y se borraron sus fotos.', 'info');
+    }
+
+    public function paymentReviewed(Request $request, int $id): Response
+    {
+        $this->order($id);
+        $this->mercadoPago->markReviewed($id);
+        return $this->back("/admin/pedidos/$id", 'Marcaste el pago como resuelto.');
     }
 
     public function note(Request $request, int $id): Response

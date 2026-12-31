@@ -12,8 +12,9 @@ $router = new Router();
 (require ROOT . '/src/routes.php')($router);
 
 $expected = [
-    'pedidos' => ['GET /admin', 'GET /admin/pedidos/1', 'GET /admin/pedidos/1/fotos', 'GET /admin/fotos/1', 'POST /admin/pedidos/1/avanzar', 'POST /admin/pedidos/1/nota'],
+    'pedidos' => ['GET /admin', 'GET /admin/exportar/excel', 'GET /admin/pedidos/1', 'GET /admin/pedidos/1/fotos', 'GET /admin/fotos/1', 'POST /admin/pedidos/1/avanzar', 'POST /admin/pedidos/1/nota'],
     'pedidos.impresos' => ['POST /admin/pedidos/1/impreso'],
+    'pedidos.cobrar' => ['POST /admin/pedidos/1/revisado'],
     'pedidos.cancelar' => ['POST /admin/pedidos/1/cancelar'],
     'consultas' => ['GET /admin/consultas', 'POST /admin/consultas/1/leida'],
     'consultas.borrar' => ['POST /admin/consultas/1/borrar'],
@@ -32,6 +33,7 @@ $expected = [
     // Solo el superadmin
     '' => [
         'GET /admin/cuentas', 'GET /admin/cuentas/nueva', 'GET /admin/cuentas/1', 'POST /admin/cuentas/1', 'POST /admin/cuentas/1/clave', 'POST /admin/cuentas/1/activo',
+        'GET /admin/mercadopago/conectar', 'GET /admin/mercadopago/vuelta', 'POST /admin/mercadopago/desconectar',
         'GET /admin/contenido/otro', 'GET /admin/lista/otra',
     ],
 ];

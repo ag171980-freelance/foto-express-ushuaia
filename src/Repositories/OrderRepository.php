@@ -47,8 +47,8 @@ final class OrderRepository
         return array_map($this->withDetails(...), $orders);
     }
 
-    /** @return array{orders: array[], total: int, pages: int, page: int} */
-    public function search(string $status, string $text, int $page): array
+    /** @return array{0: string, 1: array} Condición y parámetros para un estado y una búsqueda. */
+    private function filter(string $status, string $text): array
     {
         $where = ['1 = 1'];
         $params = [];
@@ -63,7 +63,27 @@ final class OrderRepository
             $where[] = "(CONCAT(first_name, ' ', last_name) LIKE ? OR email LIKE ? OR phone LIKE ? OR dni = ? OR id = ?)";
             array_push($params, $like, $like, $like, $text, (int) digits($text) - self::NUMBER_BASE);
         }
-        $condition = implode(' AND ', $where);
+        return [implode(' AND ', $where), $params];
+    }
+
+    /** @return array[] Todos los pedidos de un filtro, con sus productos, para exportarlos. */
+    public function export(string $status, string $text): array
+    {
+        [$condition, $params] = $this->filter($status, $text);
+        $items = [];
+        foreach ($this->db->all("SELECT order_id, name, details, quantity FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE $condition) ORDER BY id", $params) as $item) {
+            $items[$item['order_id']][] = $item;
+        }
+        return array_map(static function ($o) use ($items) {
+            $own = $items[$o['id']] ?? [];
+            return $o + ['number' => self::number((int) $o['id']), 'state' => OrderStatus::from($o['status']), 'items' => $own, 'units' => array_sum(array_column($own, 'quantity'))];
+        }, $this->db->all("SELECT * FROM orders WHERE $condition ORDER BY id DESC", $params));
+    }
+
+    /** @return array{orders: array[], total: int, pages: int, page: int} */
+    public function search(string $status, string $text, int $page): array
+    {
+        [$condition, $params] = $this->filter($status, $text);
         $total = (int) $this->db->value("SELECT COUNT(*) FROM orders WHERE $condition", $params);
         $pages = max(1, (int) ceil($total / self::PER_PAGE));
         $page = max(1, min($page, $pages));
@@ -95,6 +115,15 @@ final class OrderRepository
     public function markPaid(int $id, int $adminId): void
     {
         $this->db->update('orders', ['paid_at' => date('Y-m-d H:i:s'), 'paid_by' => $adminId], $id);
+    }
+
+    /** Un pago por Mercado Pago lo pasa a producción. Devuelve false si ya estaba pago o cancelado. */
+    public function markPaidOnline(int $id): bool
+    {
+        return $this->db->run(
+            'UPDATE orders SET status = ?, paid_at = ?, paid_by = NULL WHERE id = ? AND status = ?',
+            [OrderStatus::InProduction->value, date('Y-m-d H:i:s'), $id, OrderStatus::AwaitingPayment->value]
+        ) === 1;
     }
 
     public function markPrinted(int $id): void

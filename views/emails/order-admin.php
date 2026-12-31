@@ -4,7 +4,7 @@
   <b><?= e("{$order['first_name']} {$order['last_name']}") ?></b><br>
   <?= e($order['phone']) ?><?= $order['email'] ? '<br>' . e($order['email']) : '' ?><br>
   Pago: <?= e(App\Services\PaymentMethods::NAMES[$order['payment_method']]) ?>
-  (falta cobrar)
+  <?= $order['paid_at'] ? '(ya está pago)' : '(falta cobrar)' ?>
   <?= $order['is_urgent'] ? '<br><b>Retiro urgente</b>' : '' ?>
 </p>
 <?= $this->partial('emails/_order', ['order' => $order]) ?>

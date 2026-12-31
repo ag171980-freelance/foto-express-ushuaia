@@ -5,3 +5,7 @@ public/media/*
 !public/media/.htaccess
 !**/.gitkeep
 .DS_Store
+database/para-hosting.sql
+database/ACCESO-PANEL.txt
+database/fotoexpress-*.sql
+info/ver-constancia-de-cvu.pdf

@@ -65,6 +65,7 @@ return [
         'icon' => 'wallet',
         'path' => '/admin/pagos',
         'fields' => [
+            'pay_mercadopago' => $field('bool', 'Aceptar Mercado Pago', false, 'Necesita la cuenta conectada.'),
             'pay_transfer' => $field('bool', 'Aceptar transferencia', true),
             'bank_alias'   => $field('text', 'Alias'),
             'bank_cbu'     => $field('text', 'CBU o CVU'),

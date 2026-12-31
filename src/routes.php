@@ -5,6 +5,7 @@ use App\Controllers\AccountController;
 use App\Controllers\Admin;
 use App\Controllers\CheckoutController;
 use App\Controllers\ContactController;
+use App\Controllers\MercadoPagoController;
 use App\Controllers\PhotoController;
 use App\Controllers\ReviewController;
 use App\Controllers\ShopController;
@@ -26,6 +27,9 @@ return static function (Router $r): void {
     $r->get('/datos', [CheckoutController::class, 'buyer']);
     $r->get('/pago', [CheckoutController::class, 'payment']);
     $r->get('/pedido/{token}', [CheckoutController::class, 'order']);
+
+    $r->get('/pedido/{token}/pagar', [MercadoPagoController::class, 'pay']);
+    $r->post('/avisos/mercadopago', [MercadoPagoController::class, 'webhook']);   // lo llama Mercado Pago
 
     // Lo que llama el JavaScript de la tienda
     $r->post('/api/fotos', [PhotoController::class, 'upload']);
@@ -58,12 +62,14 @@ return static function (Router $r): void {
     $r->post('/admin/clave', [Admin\AuthController::class, 'changePassword']);
 
     $r->get('/admin', [Admin\OrderController::class, 'index']);
+    $r->get('/admin/exportar/{format}', [Admin\OrderController::class, 'export']);
     $r->get('/admin/pedidos/{id}', [Admin\OrderController::class, 'show']);
     $r->get('/admin/pedidos/{id}/fotos', [Admin\OrderController::class, 'downloadAll']);
     $r->get('/admin/fotos/{id}', [Admin\OrderController::class, 'downloadPhoto']);
     $r->post('/admin/pedidos/{id}/avanzar', [Admin\OrderController::class, 'advance']);
     $r->post('/admin/pedidos/{id}/impreso', [Admin\OrderController::class, 'confirmPrinted']);
     $r->post('/admin/pedidos/{id}/cancelar', [Admin\OrderController::class, 'cancel']);
+    $r->post('/admin/pedidos/{id}/revisado', [Admin\OrderController::class, 'paymentReviewed']);
     $r->post('/admin/pedidos/{id}/nota', [Admin\OrderController::class, 'note']);
 
     $r->get('/admin/ventas', [Admin\SalesController::class, 'index']);
@@ -92,6 +98,11 @@ return static function (Router $r): void {
     $r->get('/admin/pagos', [Admin\PaymentController::class, 'index']);
     $r->post('/admin/pagos/transferencia', [Admin\PaymentController::class, 'saveTransfer']);
     $r->post('/admin/pagos/{method}/activo', [Admin\PaymentController::class, 'toggle']);
+
+    // Conectar la cuenta de Mercado Pago: solo el superadmin
+    $r->get('/admin/mercadopago/conectar', [Admin\MercadoPagoController::class, 'connect']);
+    $r->get('/admin/mercadopago/vuelta', [Admin\MercadoPagoController::class, 'callback']);
+    $r->post('/admin/mercadopago/desconectar', [Admin\MercadoPagoController::class, 'disconnect']);
 
     $r->get('/admin/contenido/{group}', [Admin\SettingsController::class, 'form']);
     $r->post('/admin/contenido/{group}', [Admin\SettingsController::class, 'save']);

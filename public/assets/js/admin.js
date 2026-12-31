@@ -50,6 +50,24 @@ document.addEventListener('click', (e) => {
   $('input', row).focus();
 });
 
+// Comprobante de un pedido: se imprime una copia sola, y su título es el nombre del PDF.
+document.addEventListener('click', async (e) => {
+  const receipt = e.target.closest('[data-print]')?.closest('.receipt');
+  if (!receipt || document.body.classList.contains('is-printing')) return;
+  const { title } = document;
+  const copy = receipt.cloneNode(true);
+  document.body.append(copy);
+  document.body.classList.add('is-printing');
+  document.title = receipt.dataset.title;
+  await $('img', copy)?.decode().catch(() => {});   // que el logo esté listo antes de imprimir
+  addEventListener('afterprint', () => {
+    copy.remove();
+    document.body.classList.remove('is-printing');
+    document.title = title;
+  }, { once: true });
+  print();
+});
+
 /* ---------- Accesos de una cuenta ----------
    "pedidos.cancelar" depende de "pedidos": marcarlo marca la sección, y quitar la sección lo quita. */
 document.addEventListener('change', (e) => {
@@ -202,7 +220,7 @@ async function show(url, { push = true, scroll = 0 } = {}) {
 document.addEventListener('click', (e) => {
   const link = e.target.closest('.admin-nav a, .admin-main a');
   if (!link || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-  if (link.target || 'download' in link.dataset || link.origin !== location.origin || !/\/admin(\/|$)/.test(link.pathname)) return;
+  if (link.target || 'download' in link.dataset || 'external' in link.dataset || link.origin !== location.origin || !/\/admin(\/|$)/.test(link.pathname)) return;
   e.preventDefault();
   show(link.href);
 });

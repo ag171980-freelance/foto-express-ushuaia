@@ -7,17 +7,23 @@ use App\Core\HttpException;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Validator;
+use App\Services\AdminAuth;
+use App\Services\MercadoPagoAccount;
+use App\Services\MercadoPagoApi;
 use App\Services\Settings;
 
 /** Métodos de pago: cuáles se aceptan y los datos de la cuenta para transferencias. */
 final class PaymentController extends AdminController
 {
-    /** Mercado Pago no está: se va a poder activar cuando exista la conexión con la cuenta. */
-    private const SWITCHES = ['transferencia' => 'pay_transfer', 'local' => 'pay_store'];
+    private const SWITCHES = ['mercadopago' => 'pay_mercadopago', 'transferencia' => 'pay_transfer', 'local' => 'pay_store'];
     private const BANK_FIELDS = ['bank_alias', 'bank_cbu', 'bank_name', 'bank_holder'];
 
-    public function __construct(private Settings $settings)
-    {
+    public function __construct(
+        private Settings $settings,
+        private MercadoPagoAccount $mercadoPago,
+        private MercadoPagoApi $api,
+        private AdminAuth $auth
+    ) {
     }
 
     public function index(): Response
@@ -53,6 +59,14 @@ final class PaymentController extends AdminController
             'bank' => $bank,
             'errors' => $errors,
             'hasAccount' => $this->settings->get('bank_alias') || $this->settings->get('bank_cbu'),
+            'mercadoPago' => [
+                'account' => $this->mercadoPago->info(),
+                'isConnected' => $this->mercadoPago->isConnected(),
+                'isOn' => $this->settings->get('pay_mercadopago') && $this->mercadoPago->isConnected(),
+                'canConnect' => $this->api->isConfigured(),
+                'isOwner' => $this->auth->isSuper(),
+                'isTest' => $this->api->isTest(),
+            ],
             'transfer' => $this->settings->get('pay_transfer'),
             'store' => $this->settings->get('pay_store'),
         ]);

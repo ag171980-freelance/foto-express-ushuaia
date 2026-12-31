@@ -1,5 +1,5 @@
 <?php
-/** @var array $orders @var int $total @var int $pages @var int $page @var string $status @var string $text @var array $counts @var int $usedBytes */
+/** @var array $orders @var int $total @var int $pages @var int $page @var string $status @var string $text @var array $counts @var int $usedBytes @var array<int, string> $toReview Pedidos con un pago para revisar */
 use App\Services\OrderStatus;
 
 $open = array_sum(array_diff_key($counts, ['entregado' => 0, 'cancelado' => 0]));
@@ -8,11 +8,21 @@ foreach (OrderStatus::cases() as $case) {
     $tabs[$case->value] = [$case->label(), $counts[$case->value] ?? 0];
 }
 $tabs['todos'] = ['Todos', array_sum($counts)];
+$export = '?' . http_build_query($text !== '' ? ['buscar' => $text] : ['estado' => $status]);
 ?>
 <div class="admin-head">
   <h1>Pedidos</h1>
-  <p class="muted"><?= icon('hard-drives') ?> Las fotos guardadas ocupan <?= file_size($usedBytes) ?></p>
+  <div class="admin-badges">
+    <?php if ($orders): ?>
+      <a class="btn btn-ghost btn-sm" data-download aria-label="Exportar a Excel" href="<?= e(url("/admin/exportar/excel$export")) ?>"><?= icon('file-xls') ?><span><span class="wide-only">Exportar a </span>Excel</span></a>
+      <a class="btn btn-ghost btn-sm" data-download aria-label="Exportar a PDF" href="<?= e(url("/admin/exportar/pdf$export")) ?>"><?= icon('file-pdf') ?><span><span class="wide-only">Exportar a </span>PDF</span></a>
+    <?php endif ?>
+  </div>
 </div>
+
+<?php if ($toReview): ?>
+  <p class="admin-flash is-error" role="status"><?= icon('warning-circle') ?> Hay pagos para revisar: <?= implode(', ', array_map(static fn ($id, $number) => '<a href="' . url("/admin/pedidos/$id") . '">' . e($number) . '</a>', array_keys($toReview), $toReview)) ?>.</p>
+<?php endif ?>
 
 <nav class="admin-tabs" aria-label="Filtrar por estado">
   <?php foreach ($tabs as $key => [$label, $count]): ?>
@@ -25,6 +35,8 @@ $tabs['todos'] = ['Todos', array_sum($counts)];
   <input class="input" id="buscar" name="buscar" type="search" value="<?= e($text) ?>" placeholder="Número, nombre, teléfono, correo o DNI">
   <button class="btn btn-ghost" type="submit">Buscar</button>
 </form>
+
+<p class="muted"><?= icon('hard-drives') ?> Las fotos guardadas ocupan <?= file_size($usedBytes) ?></p>
 
 <?php if ($orders): ?>
   <div class="table-wrap">

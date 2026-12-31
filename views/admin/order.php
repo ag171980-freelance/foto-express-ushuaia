@@ -1,5 +1,7 @@
 <?php
-/** @var array $order @var array<int, array[]> $photosByItem @var string $whatsappText @var string $paidBy Quién confirmó el pago */
+/** @var array $order @var array<int, array[]> $photosByItem @var string $whatsappText @var string $paidBy Quién confirmó el pago
+ *  @var string $payStage Cómo está el pago de Mercado Pago, si falta @var string[] $reviews Pagos para revisar
+ *  @var ?array $receipt Datos del pago con Mercado Pago */
 use App\Services\OrderStatus;
 use App\Services\PaymentMethods;
 use App\Services\Permission;
@@ -25,8 +27,25 @@ $whatsapp = whatsapp_url($whatsappText, str_starts_with($phone, '54') ? $phone :
   </div>
 </div>
 
+<?php foreach ($reviews as $i => $review): ?>
+  <div class="admin-flash is-error pay-review" role="status">
+    <p><?= icon('warning-circle') ?> <?= e($review) ?></p>
+    <?php if ($i === count($reviews) - 1 && admin_can(Permission::OrdersPay)): ?>
+      <form method="post" action="<?= url("$path/revisado") ?>"><?= csrf_field() ?><button class="btn btn-ghost btn-sm" type="submit">Ya lo resolví</button></form>
+    <?php endif ?>
+  </div>
+<?php endforeach ?>
+
 <div class="admin-actions panel">
-  <?php if ($next && ($status !== OrderStatus::AwaitingPayment || admin_can(Permission::OrdersPay))): ?>
+  <?php if ($payStage !== ''): ?>
+    <a class="btn btn-primary" href="<?= url($path) ?>"><?= icon('arrows-clockwise') ?>Actualizar el pago</a>
+    <?php if (admin_can(Permission::OrdersPay)): ?>
+      <form method="post" action="<?= url("$path/avanzar") ?>" data-confirm="Los pagos con Mercado Pago se confirman solos. Seguí solo si el pedido <?= e($order['number']) ?> te lo pagaron de otra forma.">
+        <?= csrf_field() ?><input type="hidden" name="from" value="<?= $status->value ?>">
+        <button class="btn btn-ghost" type="submit">Me pagó de otra forma</button>
+      </form>
+    <?php endif ?>
+  <?php elseif ($next && ($status !== OrderStatus::AwaitingPayment || admin_can(Permission::OrdersPay))): ?>
     <form method="post" action="<?= url("$path/avanzar") ?>">
       <?= csrf_field() ?><input type="hidden" name="from" value="<?= $status->value ?>">
       <button class="btn btn-primary" type="submit"><?= icon($next->icon()) ?><?= e($next->actionLabel()) ?></button>
@@ -34,7 +53,7 @@ $whatsapp = whatsapp_url($whatsappText, str_starts_with($phone, '54') ? $phone :
   <?php endif ?>
   <a class="btn btn-ghost" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener"><i class="i-wa" aria-hidden="true"></i>Avisar por WhatsApp</a>
   <?php if ($status->isOpen() && admin_can(Permission::OrdersCancel)): ?>
-    <form method="post" action="<?= url("$path/cancelar") ?>" data-confirm="¿Cancelar el pedido <?= e($order['number']) ?>? También se borran sus fotos.">
+    <form method="post" action="<?= url("$path/cancelar") ?>" data-confirm="¿Cancelar el pedido <?= e($order['number']) ?>? También se borran sus fotos.<?= $order['paid_at'] ? ' El pago no se devuelve solo: hay que devolverlo aparte.' : '' ?>">
       <?= csrf_field() ?><button class="btn btn-ghost is-danger" type="submit">Cancelar pedido</button>
     </form>
   <?php endif ?>
@@ -100,11 +119,37 @@ $whatsapp = whatsapp_url($whatsappText, str_starts_with($phone, '54') ? $phone :
       <h2>Pago</h2>
       <p><?= e(PaymentMethods::NAMES[$order['payment_method']]) ?></p>
       <?php if ($order['paid_at']): ?>
-        <p class="muted">Cobrado el <?= date_es($order['paid_at'], true) ?>.<?= $paidBy !== '' ? ' Lo confirmó ' . e($paidBy) . '.' : '' ?></p>
+        <p class="muted">Cobrado el <?= date_es($order['paid_at'], true) ?>.<?= $paidBy !== '' ? ' Lo confirmó ' . e($paidBy) . '.' : ($order['payment_method'] === 'mercadopago' ? ' Lo confirmó Mercado Pago.' : '') ?></p>
+      <?php elseif ($payStage !== ''): ?>
+        <p class="muted"><?= match ($payStage) {
+            'revision' => 'Mercado Pago está revisando el pago. Se confirma solo cuando se acredita.',
+            'rechazado' => 'Mercado Pago rechazó el último intento. El cliente puede probar de nuevo.',
+            'sin-conexion' => 'No hay una cuenta de Mercado Pago conectada: el cliente no puede pagar por la web.',
+            default => 'Todavía no pagó. Se confirma solo cuando se acredita.',
+        } ?></p>
       <?php elseif ($order['payment_method'] === 'local' && $order['state']->isOpen() && admin_can(Permission::OrdersPay)): ?>
         <p class="muted">Paga en la sucursal. Confirmá el pago cuando lo cobres, así pasa a producción.</p>
       <?php endif ?>
       <?= $this->partial('partials/order-totals', ['order' => $order]) ?>
+      <?php if ($receipt): ?>
+        <div class="receipt" data-title="Comprobante <?= e($order['number']) ?>">
+          <div class="print-only receipt-head">
+            <?php if ($logo = (string) setting('logo')): ?><img src="<?= asset($logo) ?>" alt="" width="76" height="76"><?php endif ?>
+            <p><b><?= e(setting('name')) ?></b><br>Pedido <?= e($order['number']) ?>, de <?= e("{$order['first_name']} {$order['last_name']}") ?><br>DNI <?= e($order['dni']) ?></p>
+          </div>
+          <h3>Comprobante de Mercado Pago</h3>
+          <dl class="sum-list">
+            <div class="sum-row"><dt>Estado</dt><dd><?= e($receipt['status']) ?></dd></div>
+            <div class="sum-row"><dt>Importe</dt><dd><?= money($receipt['amount']) ?></dd></div>
+            <?php if ($receipt['paid'] > $receipt['amount']): ?><div class="sum-row"><dt>Pagó con intereses</dt><dd><?= money($receipt['paid']) ?></dd></div><?php endif ?>
+            <div class="sum-row"><dt>Medio</dt><dd><?= e($receipt['method']) ?></dd></div>
+            <div class="sum-row"><dt>Fecha</dt><dd><?= date_es($order['paid_at'], true) ?></dd></div>
+            <div class="sum-row"><dt>Operación</dt><dd><?= e($receipt['operation']) ?></dd></div>
+          </dl>
+          <p class="print-only">Constancia de la tienda con los datos informados por Mercado Pago. No es una factura.</p>
+          <button class="btn btn-ghost btn-sm" type="button" data-print><?= icon('printer') ?>Imprimir o guardar PDF</button>
+        </div>
+      <?php endif ?>
     </section>
     <form class="panel admin-form" method="post" action="<?= url("$path/nota") ?>">
       <?= csrf_field() ?>

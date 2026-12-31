@@ -10,7 +10,7 @@ final class Maintenance
 {
     private const MARKER = ROOT . '/storage/logs/ultima-limpieza';
 
-    public function __construct(private PhotoStorage $photos, private Throttle $throttle, private Database $db)
+    public function __construct(private PhotoStorage $photos, private Throttle $throttle, private Database $db, private MercadoPagoPayments $mercadoPago)
     {
     }
 
@@ -26,6 +26,8 @@ final class Maintenance
         touch(self::MARKER);
         $this->throttle->deleteOld();
         $this->db->run('DELETE FROM password_resets WHERE expires_at < NOW()');
-        return $this->photos->deleteAbandoned();
+        $deleted = $this->photos->deleteAbandoned();
+        $this->mercadoPago->syncOpen();
+        return $deleted;
     }
 }

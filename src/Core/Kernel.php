@@ -10,6 +10,8 @@ use Throwable;
 final class Kernel
 {
     private const PUBLIC_ADMIN_PATHS = ['/admin/ingresar'];
+    /** Los llama otro servidor: no tienen sesión y se controlan por su firma. */
+    private const SIGNED_PATHS = ['/avisos/mercadopago'];
 
     public function __construct(
         private Container $container,
@@ -51,7 +53,7 @@ final class Kernel
                 throw new HttpException(403, 'Tu cuenta no tiene permiso para esto. Pedíselo al dueño del local.');
             }
         }
-        if ($request->method === 'POST') {
+        if ($request->method === 'POST' && !in_array($request->path, self::SIGNED_PATHS, true)) {
             $this->checkPost($request);
         }
         return $this->container->get($class)->$action($request, ...array_values($params));

@@ -1,5 +1,6 @@
 <?php
-/** @var array $order @var bool $isNew @var ?array $customer */
+/** @var array $order @var bool $isNew @var ?array $customer
+ *  @var string $payStage Cómo está el pago de Mercado Pago, si falta @var bool $payError No se pudo abrir Mercado Pago */
 use App\Services\OrderStatus;
 use App\Services\PaymentMethods;
 
@@ -8,6 +9,7 @@ $isUnpaid = $status === OrderStatus::AwaitingPayment;
 $isReady = $status === OrderStatus::Ready;
 $isTransfer = $order['payment_method'] === 'transferencia' && $isUnpaid;
 $isLocal = $order['payment_method'] === 'local' && $isUnpaid;
+$canPayOnline = in_array($payStage, ['pagar', 'rechazado'], true);
 $isPickup = (bool) $order['is_pickup'];
 $hasAccount = setting('bank_alias') || setting('bank_cbu');
 $address = app(App\Services\Settings::class)->fullAddress();
@@ -27,6 +29,14 @@ $ready = $order['is_urgent'] ? (string) setting('urgent_time') : ($order['ready_
     OrderStatus::Shipped => ['Tu pedido está en camino', 'Ya salió para tu domicilio.'],
     OrderStatus::Delivered => ['Pedido entregado', '¡Gracias por tu compra!'],
     OrderStatus::Cancelled => ['Pedido cancelado', 'Si tenés alguna duda, escribinos.'],
+};
+[$title, $lead] = match (true) {
+    $payStage === '' => [$title, $lead],
+    $payError => ['No pudimos abrir Mercado Pago', 'Tu pedido quedó guardado. Probá de nuevo en un rato o escribinos.'],
+    $payStage === 'revision' => ['Estamos confirmando tu pago', 'Mercado Pago lo está procesando. Apenas se acredita, lo imprimimos.'],
+    $payStage === 'rechazado' => ['No se pudo hacer el pago', 'Mercado Pago lo rechazó. Probá con otra tarjeta o con dinero en cuenta.'],
+    $payStage === 'sin-conexion' => ['Falta el pago', 'Ahora no podemos cobrarlo con Mercado Pago. Escribinos y lo resolvemos.'],
+    default => ['Falta el pago', 'Tu pedido está guardado. Lo imprimimos cuando se acredita el pago.'],
 };
 if ($isNew) {
     $title = "¡Gracias, {$order['first_name']}!";
@@ -63,7 +73,7 @@ $tone = $isNew || $isReady || $status === OrderStatus::Delivered ? 'is-ok' : ($s
 <main class="container">
   <div class="done-wrap">
     <?= $this->partial('partials/order-steps', ['order' => $order]) ?>
-    <div class="done-box">
+    <div class="done-box"<?= $payStage === 'revision' ? ' data-wait-payment' : '' ?>>
       <div class="done-title">
         <span class="done-icon <?= $tone ?>"><?= icon($isNew ? 'check' : $status->icon()) ?></span>
         <h1><?= e($title) ?></h1>
@@ -100,13 +110,15 @@ $tone = $isNew || $isReady || $status === OrderStatus::Delivered ? 'is-ok' : ($s
       <div class="done-actions">
         <?php if ($whatsapp): ?>
           <a class="btn btn-wa btn-block" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener"><i class="i-wa" aria-hidden="true"></i><?= $hasAccount ? 'Mandar el comprobante' : 'Pedir los datos para transferir' ?></a>
+        <?php elseif ($canPayOnline): ?>
+          <a class="btn btn-primary btn-block" href="<?= url("/pedido/{$order['token']}/pagar") ?>"><?= $payError || $payStage === 'rechazado' ? 'Probar de nuevo' : 'Pagar con Mercado Pago' ?></a>
         <?php elseif ($hasMap): ?>
           <a class="btn btn-primary btn-block" href="<?= e($maps) ?>" target="_blank" rel="noopener"><i class="i-pin" aria-hidden="true"></i>Cómo llegar</a>
         <?php else: ?>
           <a class="btn btn-ghost btn-block" href="<?= e($home[0]) ?>"><?= $home[1] ?></a>
         <?php endif ?>
         <p class="done-links">
-          <?php if ($whatsapp || $hasMap): ?><a href="<?= e($home[0]) ?>"><?= $home[1] ?></a><?php endif ?>
+          <?php if ($whatsapp || $hasMap || $canPayOnline): ?><a href="<?= e($home[0]) ?>"><?= $home[1] ?></a><?php endif ?>
           <?php if ($contact && !$whatsapp): ?><a href="<?= e($contact) ?>" target="_blank" rel="noopener">Tengo una duda</a><?php endif ?>
         </p>
       </div>

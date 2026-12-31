@@ -3,8 +3,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-/** Formas de pago. Con todas, el pedido se imprime recién cuando está pago.
-    Mercado Pago se suma acá cuando esté la integración. */
+/** Formas de pago. Con todas, el pedido se imprime recién cuando está pago. */
 final class PaymentMethods
 {
     public const NAMES = [
@@ -13,7 +12,7 @@ final class PaymentMethods
         'mercadopago' => 'Mercado Pago',
     ];
 
-    public function __construct(private Settings $settings)
+    public function __construct(private Settings $settings, private MercadoPagoAccount $mercadoPago)
     {
     }
 
@@ -21,6 +20,9 @@ final class PaymentMethods
     public function available(): array
     {
         return array_values(array_filter([
+            $this->settings->get('pay_mercadopago') && $this->mercadoPago->isConnected()
+                ? ['id' => 'mercadopago', 'image' => asset('assets/icons/mp.svg'), 'name' => self::NAMES['mercadopago'], 'detail' => 'Tarjeta de crédito, débito o dinero en cuenta.', 'pickupOnly' => false]
+                : null,
             $this->settings->get('pay_transfer')
                 ? ['id' => 'transferencia', 'icon' => 'bank', 'name' => self::NAMES['transferencia'], 'detail' => 'Te damos los datos al confirmar. Las imprimimos cuando se acredita.', 'pickupOnly' => false]
                 : null,

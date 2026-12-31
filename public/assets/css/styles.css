@@ -513,6 +513,9 @@ p { margin: 0; }
 .opt-body span { color: var(--muted); font-size: .9rem; }
 .opt-price { font-weight: 800; white-space: nowrap; }
 .opt-icon { font-size: 1.5rem; flex-shrink: 0; }
+.opt-logo { flex-shrink: 0; width: 30px; height: auto; margin-inline: -3px; }
+[data-theme="dark"] .opt-logo { box-sizing: border-box; width: 34px; margin-inline: -5px; padding: 4px; border-radius: 8px; background: #fdfdfe; }   /* el logo es azul oscuro */
+#pay-email { margin-top: 1rem; }
 .opt-group { display: grid; gap: 10px; }
 
 /* Segmentado (papel / borde) */
@@ -808,7 +811,7 @@ p { margin: 0; }
 }
 @media (max-width: 480px) {
   .opt-card { gap: .75rem; padding: .9rem; }
-  .opt-card .opt-icon { display: none; }
+  .opt-card .opt-icon, .opt-card .opt-logo { display: none; }
   .ci-top { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; }
   .ci-thumb { width: 72px; height: 72px; }
   .ci-thumb .tp { width: 38px; }

@@ -9,6 +9,7 @@ const PAGES = {
   cart: () => import('./pages/cart.js'),
   buyer: () => import('./pages/buyer.js'),
   payment: () => import('./pages/payment.js'),
+  order: () => import('./pages/order.js'),
   contact: () => import('./pages/contact.js'),
   help: () => import('./pages/help.js'),
 };

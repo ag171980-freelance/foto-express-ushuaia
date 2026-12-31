@@ -11,7 +11,9 @@ use App\Core\View;
 use App\Repositories\OrderRepository;
 use App\Repositories\SalesRepository;
 use App\Services\CustomerAuth;
+use App\Services\MercadoPagoPayments;
 use App\Services\OrderService;
+use App\Services\OrderStatus;
 use App\Services\PaymentMethods;
 use App\Services\ShopData;
 use App\Services\Throttle;
@@ -28,7 +30,8 @@ final class CheckoutController
         private PaymentMethods $payments,
         private CustomerAuth $auth,
         private Throttle $throttle,
-        private Session $session
+        private Session $session,
+        private MercadoPagoPayments $mercadoPago
     ) {
     }
 
@@ -61,16 +64,25 @@ final class CheckoutController
         $this->throttle->hit('order', 20, 60);
         $order = $this->orderService->place($request->json(), $this->customerId());
         $this->session->set('new_order', $order['token']);
-        return Response::json(['redirect' => url("/pedido/{$order['token']}")], 201);
+        $page = url("/pedido/{$order['token']}");
+        return Response::json(['redirect' => $page] + ($order['payment_method'] === MercadoPagoPayments::METHOD ? ['pay' => "$page/pagar"] : []), 201);
     }
 
     /** Confirmación y seguimiento. Se entra con el enlace secreto del pedido. */
     public function order(Request $request, string $token): Response
     {
         $order = $this->orders->byToken($token) ?? throw HttpException::notFound();
-        // El agradecimiento se ve una sola vez; después, el mismo enlace muestra el estado.
-        $isNew = $this->session->get('new_order') === $token;
-        $this->session->forget('new_order');
+        $isUnpaidOnline = $order['payment_method'] === MercadoPagoPayments::METHOD && $order['state'] === OrderStatus::AwaitingPayment;
+        if ($isUnpaidOnline) {
+            $this->mercadoPago->refresh($order);   // al volver de Mercado Pago, el aviso puede no haber llegado todavía
+            $order = $this->orders->byToken($token);
+            $isUnpaidOnline = $order['state'] === OrderStatus::AwaitingPayment;
+        }
+        // El agradecimiento se ve una sola vez, y con Mercado Pago recién cuando está pago. Después, el mismo enlace muestra el estado.
+        $isNew = !$isUnpaidOnline && $this->session->get('new_order') === $token;
+        if ($isNew) {
+            $this->session->forget('new_order');
+        }
         return Response::html($this->view->render('shop/order', [
             'title' => "Pedido {$order['number']}",
             'page' => 'order',
@@ -78,6 +90,8 @@ final class CheckoutController
             'noIndex' => true,
             'order' => $order,
             'isNew' => $isNew,
+            'payStage' => $isUnpaidOnline ? $this->mercadoPago->stage($order) : '',
+            'payError' => $isUnpaidOnline && $request->query('pago') === 'error',
             'customer' => $this->auth->user(),
             'shopData' => $this->shopData->basic(),
         ]));

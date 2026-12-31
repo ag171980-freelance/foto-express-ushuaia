@@ -11,6 +11,8 @@ $isTransfer = $order['payment_method'] === 'transferencia';
       <?php if (setting($key)): ?><?= $label ?>: <b><?= e(setting($key)) ?></b><br><?php endif ?>
     <?php endforeach ?>
   </p>
+<?php elseif ($order['payment_method'] === 'mercadopago'): ?>
+  <p>Si todavía no lo pagaste, podés hacerlo con Mercado Pago desde la página de tu pedido. Lo imprimimos cuando se acredita.</p>
 <?php else: ?>
   <p>Pasá por <b><?= e(app(App\Services\Settings::class)->fullAddress()) ?></b> y aboná <b><?= money((int) $order['total']) ?></b> en efectivo, débito o crédito. Imprimimos tus fotos una vez abonadas.</p>
 <?php endif ?>

@@ -29,7 +29,8 @@ final class OrderService
         private PhotoStorage $photos,
         private PaymentMethods $payments,
         private OrderMailer $mailer,
-        private DesignModels $designs
+        private DesignModels $designs,
+        private MercadoPagoPayments $mercadoPago
     ) {
     }
 
@@ -40,8 +41,8 @@ final class OrderService
             throw new HttpException(409, 'En este momento no estamos recibiendo pedidos por la web.');
         }
         $delivery = $this->delivery((array) ($input['delivery'] ?? []));
-        $buyer = $this->buyer((array) ($input['buyer'] ?? []), $delivery);
         $payment = is_string($input['payment'] ?? null) ? $input['payment'] : '';
+        $buyer = $this->buyer((array) ($input['buyer'] ?? []), $delivery, needsEmail: $payment === MercadoPagoPayments::METHOD);
         if (!$this->payments->isAllowed($payment, $delivery['is_pickup'])) {
             throw new HttpException(422, 'Elegí una forma de pago.');
         }
@@ -94,6 +95,7 @@ final class OrderService
     public function advance(array $order, int $adminId): OrderStatus
     {
         $next = $order['state']->next((bool) $order['is_pickup']) ?? throw new HttpException(409, 'El pedido ya está terminado.');
+        $this->closeOnlinePayment($order);
         $this->db->transaction(function () use ($order, $next, $adminId) {
             $this->orders->setStatus((int) $order['id'], $next);
             if ($next === OrderStatus::InProduction) {   // se imprime recién cuando está pago
@@ -120,8 +122,17 @@ final class OrderService
         if (!$order['state']->isOpen()) {
             throw new HttpException(409, 'El pedido ya está terminado.');
         }
+        $this->closeOnlinePayment($order);
         $this->orders->setStatus((int) $order['id'], OrderStatus::Cancelled);
         $this->photos->deleteForOrder((int) $order['id']);
+    }
+
+    /** Si se cancela o se cobra de otra forma, el enlace de Mercado Pago deja de servir. */
+    private function closeOnlinePayment(array $order): void
+    {
+        if ($order['state'] === OrderStatus::AwaitingPayment && $this->mercadoPago->close($order)) {
+            throw new HttpException(409, 'El cliente acaba de pagarlo con Mercado Pago. Volvé al pedido para ver cómo quedó.');
+        }
     }
 
     private function save(array $order, array $lines): int
@@ -164,7 +175,7 @@ final class OrderService
         return ['is_pickup' => false, 'name' => $zone['name'], 'cost' => (int) $zone['price'], 'zip' => $zip, 'is_urgent' => false];
     }
 
-    private function buyer(array $input, array $delivery): array
+    private function buyer(array $input, array $delivery, bool $needsEmail): array
     {
         $text = static fn (string $key, int $max): string
             => mb_substr(trim(is_string($input[$key] ?? null) ? $input[$key] : ''), 0, $max);
@@ -180,7 +191,7 @@ final class OrderService
             ->check('last_name', $buyer['last_name'] !== '', 'Escribí tu apellido.')
             ->check('dni', Validator::isDni($buyer['dni']), 'Revisá el DNI.')
             ->check('phone', Validator::isPhone($buyer['phone']), 'Revisá el teléfono.')
-            ->check('email', $buyer['email'] === '' || Validator::isEmail($buyer['email']), 'Revisá el correo.');
+            ->check('email', $buyer['email'] === '' ? !$needsEmail : Validator::isEmail($buyer['email']), $buyer['email'] === '' ? 'Escribí tu correo para pagar con Mercado Pago.' : 'Revisá el correo.');
 
         if (!$delivery['is_pickup']) {
             $buyer += [

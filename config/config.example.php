@@ -24,6 +24,15 @@ return [
         'from'       => '',                  // casilla del dominio
     ],
 
+    // Cobros con Mercado Pago: datos de la aplicación (ver README). Sin esto, no se puede conectar la cuenta del local.
+    'mercadopago' => [
+        'client_id'      => '',
+        'client_secret'  => '',
+        'webhook_secret' => '',              // clave secreta de los avisos (Webhooks)
+        'test'           => false,           // true: cuentas y tarjetas de prueba, no se cobra de verdad
+        'test_token'     => '',              // solo con test en true: Access Token de la pestaña Prueba, del mismo vendedor que se conecta
+    ],
+
     // Reseñas de Google en el inicio. Sin la clave, la sección no aparece (ver README).
     'google' => [
         'api_key'  => '',

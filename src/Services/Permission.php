@@ -35,9 +35,10 @@ enum Permission: string
     {
         return match ($controller) {
             Admin\OrderController::class => match ($action) {
-                'index', 'show', 'downloadAll', 'downloadPhoto', 'note' => self::Orders,
+                'index', 'export', 'show', 'downloadAll', 'downloadPhoto', 'note' => self::Orders,
                 'advance' => self::Orders,   // para confirmar un pago, además, OrdersPay (lo controla OrderController)
                 'confirmPrinted' => self::OrdersPrinted,
+                'paymentReviewed' => self::OrdersPay,
                 'cancel' => self::OrdersCancel,
                 default => null,
             },
@@ -94,7 +95,7 @@ enum Permission: string
     public function help(): string
     {
         return match ($this) {
-            self::Orders => 'Ver los pedidos, descargar las fotos, avanzar el estado y dejar notas.',
+            self::Orders => 'Ver y exportar los pedidos, descargar las fotos, avanzar el estado y dejar notas.',
             self::OrdersCancel => 'También borra las fotos del pedido.',
             self::Messages => 'Leerlas y marcarlas como leídas.',
             self::Products => 'Ver la lista con los precios.',

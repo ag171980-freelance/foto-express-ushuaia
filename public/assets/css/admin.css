@@ -68,6 +68,9 @@
 .admin-back:hover { color: var(--text); }
 .admin-flash { padding: 12px 16px; border-radius: var(--r-ctl); background: var(--ok-soft); color: var(--ok); font-weight: 600; }
 .admin-flash.is-error { background: var(--danger-soft); color: var(--danger); }
+.admin-flash a { color: inherit; }
+.pay-review { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.pay-connect { display: flex; flex-wrap: wrap; gap: 10px; }
 .admin-flash.is-info { background: var(--surface-2); color: var(--text); }
 .admin-block { display: grid; gap: 12px; }
 
@@ -181,6 +184,25 @@
 .admin-photos li { display: grid; gap: 4px; font-size: .88rem; font-weight: 600; text-align: center; }
 .admin-photos img { width: 100%; aspect-ratio: 1; object-fit: contain; border-radius: 8px; background: var(--surface-2); }
 .admin-printed .btn { justify-self: start; }
+.receipt { display: grid; gap: 12px; margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.receipt h3, .receipt p { margin: 0; }
+.receipt .sum-list { margin: 0; }
+.receipt dd { text-align: right; overflow-wrap: anywhere; }
+.receipt .btn { justify-self: start; }
+.print-only { display: none; }
+@page receipt { size: 105mm 148mm; margin: 0; }   /* A6. Sin margen, el navegador no agrega la fecha ni la dirección */
+@media print {   /* solo el comprobante: admin.js lo copia al final de la página */
+  body.is-printing { page: receipt; min-height: 0; background: #fff; font-size: 13px; }
+  body.is-printing > :not(.receipt) { display: none; }
+  body.is-printing > .receipt { gap: 10px; margin: 0; padding: 9mm; border: 0; }
+  body.is-printing > .receipt h3 { font-size: 15px; }
+  body.is-printing > .receipt .sum-row { font-size: 13px; }
+  body.is-printing > .receipt .print-only { display: grid; gap: 4px; }
+  body.is-printing > .receipt .receipt-head { grid-template-columns: auto 1fr; align-items: center; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  .receipt-head img { width: 76px; height: 76px; object-fit: contain; }
+  .receipt-head p { grid-column: -2; }   /* sin logo, el texto ocupa todo */
+  body.is-printing > .receipt .btn { display: none; }
+}
 .admin-messages { display: grid; gap: 20px; }
 @container panel (min-width: 940px) { .admin-messages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .admin-message { align-content: start; display: grid; gap: 10px; }
@@ -230,6 +252,7 @@
 .method-card h2, .pay-state { grid-column: 1 / -1; }
 .method-card h2 { margin-top: 12px; font-size: 1.25rem; }
 .pay-logo { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 12px; background: var(--surface-2); font-size: 1.7rem; }
+[data-theme="dark"] .pay-logo:has(img) { background: #fdfdfe; }   /* el logo de Mercado Pago es azul oscuro */
 .pay-switch { position: relative; z-index: 1; justify-self: end; }
 .pay-open { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; }
 .pay-open::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }   /* toda la tarjeta abre el detalle */
@@ -261,7 +284,7 @@
   /* Cada detalle, debajo de su tarjeta */
   [data-method="mercadopago"] { order: 1; } #pay-mercadopago { order: 2; }
   [data-method="transferencia"] { order: 3; } #pay-transferencia { order: 4; }
-  [data-method="efectivo"] { order: 5; }
+  [data-method="local"] { order: 5; }
 }
 
 /* ---------- Condiciones de venta ---------- */

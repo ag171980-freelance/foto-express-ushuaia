@@ -13,6 +13,26 @@ final class OrderMailer
     public function placed(array $order): void
     {
         $this->mailer->send($order['email'], "Recibimos tu pedido {$order['number']}", 'order-placed', ['order' => $order]);
+        if ($order['payment_method'] !== MercadoPagoPayments::METHOD) {   // si paga en la web, al local le avisa recién cuando está pago
+            $this->tellShop($order);
+        }
+    }
+
+    /** Se acreditó un pago de Mercado Pago. */
+    public function paidOnline(array $order): void
+    {
+        $this->statusChanged($order, OrderStatus::InProduction);
+        $this->tellShop($order);
+    }
+
+    /** Un pago que alguien del local tiene que mirar: repetido, devuelto, con el pedido cancelado. */
+    public function paymentToReview(array $order, string $text): void
+    {
+        $this->mailer->send((string) $this->settings->get('notify_email'), "Revisá el pago del pedido {$order['number']}", 'payment-review', ['order' => $order, 'text' => $text]);
+    }
+
+    private function tellShop(array $order): void
+    {
         $this->mailer->send(
             (string) $this->settings->get('notify_email'),
             "Pedido nuevo {$order['number']}: " . money((int) $order['total']),
@@ -42,9 +62,11 @@ final class OrderMailer
         $place = $this->settings->fullAddress() . ', ' . lc_first((string) $this->settings->get('hours'));
         $total = money((int) $order['total']);
         return match ($status) {
-            OrderStatus::AwaitingPayment => $order['payment_method'] === 'local'
-                ? "Tu pedido {$order['number']} está reservado. Lo imprimimos una vez que abones $total en $place."
-                : "Tu pedido {$order['number']} está reservado. Para imprimirlo falta la transferencia de $total.",
+            OrderStatus::AwaitingPayment => "Tu pedido {$order['number']} está reservado. " . match ($order['payment_method']) {
+                'local' => "Lo imprimimos una vez que abones $total en $place.",
+                MercadoPagoPayments::METHOD => "Para imprimirlo falta el pago de $total con Mercado Pago.",
+                default => "Para imprimirlo falta la transferencia de $total.",
+            },
             OrderStatus::InProduction => "Ya estamos imprimiendo tu pedido {$order['number']}. Te avisamos cuando esté listo.",
             OrderStatus::Ready => "Tu pedido {$order['number']} está listo. Podés retirarlo en $place. Traé tu DNI y el número de pedido.",
             OrderStatus::Shipped => "Tu pedido {$order['number']} está en camino a {$order['address']}, {$order['city']}.",

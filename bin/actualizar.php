@@ -39,4 +39,40 @@ if ($missing('products', 'skips_minimum')) {
 if ($missing('products', 'note_label')) {
     $step('Texto del cliente en un producto', "ALTER TABLE products ADD note_label VARCHAR(60) NOT NULL DEFAULT '' AFTER skips_minimum");
 }
+// 31/12/2026: Mercado Pago.
+if ($missing('mercadopago_account', 'id')) {
+    $step('Cuenta de Mercado Pago', "CREATE TABLE mercadopago_account (
+  id             TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+  user_id        VARCHAR(30) NOT NULL,
+  nickname       VARCHAR(80) NOT NULL DEFAULT '',
+  access_token   TEXT NOT NULL,
+  refresh_token  TEXT NOT NULL,
+  expires_at     DATETIME NOT NULL,
+  renew_tried_at DATETIME NULL,
+  renew_failed   TINYINT(1) NOT NULL DEFAULT 0,
+  connected_at   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+}
+if ($missing('mercadopago_orders', 'id')) {
+    $step('Cobros de Mercado Pago', "CREATE TABLE mercadopago_orders (
+  id            VARCHAR(60) NOT NULL PRIMARY KEY,
+  order_id      INT UNSIGNED NOT NULL,
+  attempt       SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+  amount        INT UNSIGNED NOT NULL,
+  status        VARCHAR(30) NOT NULL,
+  status_detail VARCHAR(60) NOT NULL DEFAULT '',
+  checkout_url  VARCHAR(500) NOT NULL,
+  is_applied    TINYINT(1) NOT NULL DEFAULT 0,
+  review        VARCHAR(20) NOT NULL DEFAULT '',
+  reviewed_at   DATETIME NULL,
+  created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  checked_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY order_attempt (order_id, attempt),
+  KEY status_date (status, created_at),
+  FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+}
+if ($missing('mercadopago_orders', 'payment')) {
+    $step('Datos de cada pago, para el comprobante', 'ALTER TABLE mercadopago_orders ADD payment TEXT NULL AFTER status_detail');
+}
 echo $done ? "Base actualizada.\n" : "La base ya estaba al día.\n";

@@ -58,9 +58,20 @@ Para sumar un texto editable alcanza con agregarlo en `config/settings.php` y us
 
 **Retiro y envíos.** Sin zonas de envío activas, solo se retira en la sucursal y la web no menciona envíos. Hoy no hay: el local nunca hizo envíos. Tolhuin y Río Grande están cargadas pero apagadas, y se activan en el panel cuando haya precios.
 
-**Pagos.** Transferencia, y efectivo o tarjeta en la sucursal. Se activan en el panel, en Métodos de pago (`src/Controllers/Admin/PaymentController.php`); las reglas de cada uno están en `src/Services/PaymentMethods.php`.
+**Pagos.** Mercado Pago, transferencia, y efectivo o tarjeta en la sucursal. Se activan en el panel, en Métodos de pago (`src/Controllers/Admin/PaymentController.php`); las reglas de cada uno están en `src/Services/PaymentMethods.php`.
+
+**Mercado Pago.** El cliente paga en la página de Mercado Pago y vuelve a la web; la plata entra directo a la cuenta del local. El pedido pasa a producción solo cuando el servidor le pregunta a Mercado Pago y el pago figura acreditado por el importe exacto, nunca porque el cliente haya vuelto a la web. El código está en `src/Services/MercadoPago*.php`.
+
+- El permiso de la cuenta se guarda cifrado, dura 6 meses y se renueva solo. Si no se puede, el panel pide conectarla de nuevo.
+- Cancelar un pedido, o marcarlo como pagado de otra forma, anula el cobro abierto.
+- Un pago que llega con el pedido cancelado, repetido, con otro importe, devuelto o desconocido no cambia el pedido: avisa en el panel y por mail. Las devoluciones se hacen desde la cuenta de Mercado Pago.
+- En el pedido pagado hay un comprobante con los datos que informa Mercado Pago (medio, cuotas y número de operación), para imprimir o guardar en PDF.
+- No se ofrece Rapipago ni Pago Fácil, porque tardan días en acreditarse.
+- `php tests/mercadopago.php` comprueba las reglas y las firmas.
 
 **Diseñador de tazas.** En la página de la taza, el cliente elige un modelo, sube su foto, escribe la frase y ve cómo queda. Al agregarla al carrito, el navegador arma el archivo para imprimir (JPG a 300 dpi, con la medida del modelo) y lo sube. En el pedido aparecen ese archivo y la foto original. Si prefiere que el diseño lo arme el local, llega solo la foto. La taza se ve en 3D (`mug-3d.js`, con Three.js 0.180 guardado en `assets/js/vendor/three`) y se gira arrastrando; los equipos que no soportan 3D ven una plana (`mug-flat.js`). Los modelos están en `config/modelos.php`, con las instrucciones para sumar otros; `php tests/modelos.php` los controla. **Para sacar el diseñador**, borrar `taza-personalizada` de ese archivo: la taza vuelve a pedir solo la foto y la frase.
+
+**Exportar pedidos.** En Pedidos se baja la lista en Excel o en PDF, con el estado o la búsqueda que se esté viendo. Los archivos se arman sin librerías en `src/Services/OrderExport.php` y `src/Services/PdfTable.php`; `php -d extension=zip tests/exportar.php` los controla.
 
 **Cuentas del panel.** Hay dos roles. El superadmin (el dueño) ve y cambia todo, y crea las cuentas de rol admin en Cuentas. A cada admin le elige los accesos; vienen marcados los habituales: atender pedidos y consultas, y ver los productos sin cambiarlos. Los accesos y qué pide cada pantalla están en `src/Services/Permission.php`. Una pantalla nueva que no figure ahí queda solo para el superadmin. `php tests/permisos.php` lo comprueba.
 
@@ -76,7 +87,29 @@ Las cuentas de superadmin se crean solo por consola, con `php bin/crear-admin.ph
 
 Google regala 1.000 consultas por mes y la web hace 30 por día como máximo. Pasado ese tope, la sección no aparece hasta el otro día.
 
-## Publicar en el hosting
+## Activar Mercado Pago
+
+Sin estos datos, la opción no aparece en la tienda.
+
+1. En [Mercado Pago Developers](https://www.mercadopago.com.ar/developers/panel/app), con una cuenta que vayamos a mantener, crear una aplicación de pagos online con **Checkout Pro** (API de Orders).
+2. En la configuración de la aplicación:
+   - URL de redireccionamiento: `https://dominio/admin/mercadopago/vuelta`, igual a la de la web, sin barra al final.
+   - Activar PKCE y el permiso `offline_access`.
+3. En Webhooks: dirección `https://dominio/avisos/mercadopago`, con los eventos **Order (Mercado Pago)** y **Vinculación de aplicaciones**. Copiar la clave secreta.
+4. Completar `mercadopago` en `config/config.php`: `client_id`, `client_secret` y `webhook_secret`. Con `test` en `true` se usan cuentas y tarjetas de prueba: cargar también `test_token`, el Access Token de la pestaña Prueba, y conectar en el panel ese mismo vendedor. Se compra sin iniciar sesión en Mercado Pago.
+5. En el panel, Métodos de pago → Mercado Pago → **Conectar cuenta**. Lo hace el dueño, con la cuenta del local.
+
+Hace falta HTTPS. En local, Mercado Pago no puede avisar ni devolver al cliente a la web: el pago se ve al abrir el pedido o con «Actualizar el pago» en el panel.
+
+Si cambia el `client_secret`, o al pasar de prueba a real, hay que conectar la cuenta de nuevo.
+
+## Sitio de prueba en australsolutions.com.ar
+
+Se sube esta misma carpeta a `/public_html/foto-express-ushuaia/`. El `.htaccess` de la raíz muestra solo `public/`. No hace falta subir `.git`, `database`, `info`, `tests` ni los `.md`.
+
+`config/config.php` sirve para los dos lados: arriba están los datos de la PC y al final los del hosting. La base inicial es `database/para-hosting.sql`, para importar con phpMyAdmin.
+
+## Publicar en el hosting del cliente
 
 1. Confirmar con el hosting: PHP 8.1 o más nuevo, las extensiones de arriba, y que acepte archivos de 40 MB.
 2. Subir el **contenido** de `public/` a `public_html/`, y las demás carpetas **al lado** de `public_html/`, no adentro:
@@ -105,6 +138,6 @@ La limpieza de fotos vencidas corre sola una vez por día cuando se usa el panel
 
 ## Falta
 
-- Mercado Pago.
+- Crear la aplicación de Mercado Pago y probar un pago real.
 - Andreani u otro correo. Hoy el precio del envío sale de la zona, por código postal.
 - Lo que falta hacer o recibir: `pendientes.md`.

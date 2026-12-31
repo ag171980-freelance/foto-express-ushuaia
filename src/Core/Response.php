@@ -33,6 +33,12 @@ final class Response
         return new self(303, ['Location' => url($path)]);
     }
 
+    /** A otro sitio. La dirección no puede salir de lo que escribe un visitante. */
+    public static function external(string $url): self
+    {
+        return new self(303, ['Location' => $url, 'Cache-Control' => 'no-store']);
+    }
+
     /** Muestra un archivo privado en el navegador (por ejemplo, una miniatura). */
     public static function inline(string $file, string $type): self
     {

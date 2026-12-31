@@ -1,6 +1,10 @@
 # Preguntas para Foto Express Ushuaia
 
-No quedan preguntas sin responder (31/12/2026).
+Enviadas a Gustavo por correo el 31/12/2026, sin responder todavía:
+
+- ¿Qué modelos de taza ofrecen?
+- ¿Qué medida tiene la impresión de la taza, ancho y alto?
+- ¿El archivo para imprimir tiene que ir espejado?
 
 Esperamos que nos manden:
 
