@@ -50,22 +50,20 @@ Mientras tanto: el superadmin cambia la de los empleados en Cuentas, y la suya s
 
 ## Mercado Pago
 
-**Estado: programado el 31/12/2026, falta crear la aplicación y probarlo con Mercado Pago de verdad.** Está probado contra un simulador: conexión, pagos, rechazos, avisos, cancelaciones y devoluciones. Cómo funciona y cómo se activa: README. El cliente ya está de acuerdo, comisión incluida.
+**Estado: andando en modo prueba en el sitio provisorio desde el 31/12/2026.** La aplicación está creada, con sus direcciones de regreso y de avisos, y se hicieron compras de prueba que quedaron acreditadas. Cómo funciona y cómo se activa: README. El cliente ya está de acuerdo, comisión incluida.
 
-- [ ] Crear la aplicación en Mercado Pago Developers, con una cuenta que vayamos a mantener, y cargar sus datos en `config/config.php`.
-- [ ] Probar la conexión y un pago completo con cuentas y tarjetas de prueba.
-- [ ] Con el dominio y HTTPS listos, cargar en la aplicación las direcciones de regreso y de avisos.
-- [ ] Avisarle al dueño para que conecte la cuenta, y hacer una compra real chica.
+- [ ] Hacer una compra de prueba y cerrar la pestaña después de pagar, sin volver a la tienda: el pedido tiene que quedar pagado solo, por el aviso de Mercado Pago. Si no pasa, puede ser la protección contra robots de DonWeb.
+- [ ] Antes de abrir, pasar `test` a `false` en `config/config.php`. La conexión con una cuenta real todavía no se probó: los cobros de prueba usan `test_token`.
+- [ ] Avisarle al dueño para que conecte la cuenta, hacer una compra real chica y devolverla.
 - [ ] Al activarlo, sumar Mercado Pago a la respuesta de «¿Cómo puedo pagar?», en Preguntas frecuentes.
 - [ ] Decidir cuánto esperar los pedidos que nadie paga. Hoy quedan en «Esperando el pago», con sus fotos, hasta que el local los cancele.
 
 ## Sitio de prueba
 
-**Estado: paquete armado el 31/12/2026, falta subirlo.** Mientras no esté el hosting del cliente, la tienda va en `https://australsolutions.com.ar/foto-express-ushuaia`. No aparece en Google, no manda mails y no lleva los datos bancarios del dueño.
+**Estado: publicado el 31/12/2026** en `https://australsolutions.com.ar/foto-express-ushuaia`, mientras no esté el hosting del cliente. Se actualiza con un push a GitHub. No aparece en Google y no manda mails.
 
-- [ ] Subirlo.
-- [ ] Mercado Pago: cargar `https://australsolutions.com.ar/foto-express-ushuaia/admin/mercadopago/vuelta` como dirección de regreso y `https://australsolutions.com.ar/foto-express-ushuaia/avisos/mercadopago` en Webhooks, y probar con cuentas de prueba.
-- [ ] Al pasar al hosting del cliente, cambiar esas dos direcciones y sacar el sitio de prueba.
+- [ ] Confirmar que se siga actualizando ahora que el repositorio es privado. Si no, darle acceso al hosting con una clave de solo lectura (Deploy key) en GitHub.
+- [ ] Al pasar al hosting del cliente, cambiar en Mercado Pago las direcciones de regreso y de avisos, y sacar el sitio de prueba.
 
 ## Dominio y hosting
 
