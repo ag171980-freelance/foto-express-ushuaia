@@ -42,7 +42,7 @@ final class OrderService
         }
         $delivery = $this->delivery((array) ($input['delivery'] ?? []));
         $payment = is_string($input['payment'] ?? null) ? $input['payment'] : '';
-        $buyer = $this->buyer((array) ($input['buyer'] ?? []), $delivery, needsEmail: $payment === MercadoPagoPayments::METHOD);
+        $buyer = $this->buyer((array) ($input['buyer'] ?? []), $delivery);
         if (!$this->payments->isAllowed($payment, $delivery['is_pickup'])) {
             throw new HttpException(422, 'Elegí una forma de pago.');
         }
@@ -175,7 +175,7 @@ final class OrderService
         return ['is_pickup' => false, 'name' => $zone['name'], 'cost' => (int) $zone['price'], 'zip' => $zip, 'is_urgent' => false];
     }
 
-    private function buyer(array $input, array $delivery, bool $needsEmail): array
+    private function buyer(array $input, array $delivery): array
     {
         $text = static fn (string $key, int $max): string
             => mb_substr(trim(is_string($input[$key] ?? null) ? $input[$key] : ''), 0, $max);
@@ -191,7 +191,7 @@ final class OrderService
             ->check('last_name', $buyer['last_name'] !== '', 'Escribí tu apellido.')
             ->check('dni', Validator::isDni($buyer['dni']), 'Revisá el DNI.')
             ->check('phone', Validator::isPhone($buyer['phone']), 'Revisá el teléfono.')
-            ->check('email', $buyer['email'] === '' ? !$needsEmail : Validator::isEmail($buyer['email']), $buyer['email'] === '' ? 'Escribí tu correo para pagar con Mercado Pago.' : 'Revisá el correo.');
+            ->check('email', Validator::isEmail($buyer['email']), $buyer['email'] === '' ? 'Escribí tu correo.' : 'Revisá el correo.');
 
         if (!$delivery['is_pickup']) {
             $buyer += [

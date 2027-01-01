@@ -23,7 +23,7 @@ $field = fn (string $name, string $label, string $attrs, array $extra = []): str
           <?= $field('last_name', 'Apellido', 'autocomplete="family-name" maxlength="80" required') ?>
           <?= $field('dni', 'DNI', 'inputmode="numeric" autocomplete="off" maxlength="12" required', ['help' => has_shipping() ? 'Lo pedimos para entregar o retirar el pedido.' : 'Lo pedimos para retirar el pedido.']) ?>
           <?= $field('phone', 'Teléfono', 'inputmode="tel" autocomplete="tel" maxlength="40" placeholder="2901 40-0000" required', ['type' => 'tel', 'help' => 'Te avisamos por WhatsApp cuando esté listo.']) ?>
-          <?= $field('email', 'Correo electrónico', 'inputmode="email" autocomplete="email" maxlength="190" placeholder="nombre@correo.com"', ['type' => 'email', 'optional' => true, 'span' => true, 'help' => 'Para mandarte la confirmación y el detalle del pedido.']) ?>
+          <?= $field('email', 'Correo electrónico', 'inputmode="email" autocomplete="email" maxlength="190" placeholder="nombre@correo.com" required', ['type' => 'email', 'span' => true, 'help' => 'Te mandamos el detalle del pedido y te avisamos cuando recibimos el pago y cuando está listo.']) ?>
         </div>
       </section>
 

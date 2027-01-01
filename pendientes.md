@@ -62,7 +62,6 @@ Mientras tanto: el superadmin cambia la de los empleados en Cuentas, y la suya s
 
 **Estado: publicado el 31/12/2026** en `https://australsolutions.com.ar/foto-express-ushuaia`, mientras no esté el hosting del cliente. Se actualiza con un push a GitHub. No aparece en Google y no manda mails.
 
-- [ ] Confirmar que se siga actualizando ahora que el repositorio es privado. Si no, darle acceso al hosting con una clave de solo lectura (Deploy key) en GitHub.
 - [ ] Al pasar al hosting del cliente, cambiar en Mercado Pago las direcciones de regreso y de avisos, y sacar el sitio de prueba.
 
 ## Dominio y hosting

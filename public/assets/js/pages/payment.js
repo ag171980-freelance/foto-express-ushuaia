@@ -2,7 +2,7 @@
 import { PICKUP, clearCart, getCart, priceCart, selectedZone, summaryHTML } from '../cart.js';
 import { post } from '../core/api.js';
 import { $, esc, money } from '../core/dom.js';
-import { isEmail, setFieldError } from '../core/forms.js';
+import { isEmail } from '../core/forms.js';
 import { shop, url } from '../core/shop.js';
 import { session } from '../core/storage.js';
 
@@ -17,7 +17,7 @@ export function init() {
   const cart = getCart();
   const buyer = session.get('buyer');
   if (!cart.items.length || !cart.zone) { location.replace(url('/carrito')); return; }
-  if (!buyer) { location.replace(url('/datos')); return; }
+  if (!buyer || !isEmail(buyer.email ?? '')) { location.replace(url('/datos')); return; }
 
   const isPickup = cart.zone === PICKUP;
   const price = priceCart(cart);
@@ -45,17 +45,13 @@ export function init() {
     $('#recap').innerHTML = `
       <div class="recap">
         <div class="recap-head"><span>Datos</span><a href="${url('/datos')}">Cambiar</a></div>
-        <p>${esc(buyer.first_name)} ${esc(buyer.last_name)}<br>DNI ${esc(buyer.dni)}<br>${esc(buyer.phone)}${buyer.email ? '<br>' + esc(buyer.email) : ''}</p>
+        <p>${esc(buyer.first_name)} ${esc(buyer.last_name)}<br>DNI ${esc(buyer.dni)}<br>${esc(buyer.phone)}<br>${esc(buyer.email)}</p>
       </div>
       <div class="recap">
         <div class="recap-head"><span>Entrega</span><a href="${url('/carrito')}#envio">Cambiar</a></div>
         <p>${place}</p>
       </div>`;
   }
-
-  /** Mercado Pago necesita un correo: si no lo dejó en sus datos, se pide acá. */
-  const emailInput = $('#f-pay-email');
-  const needsEmail = () => payment === ONLINE && !isEmail(buyer.email ?? '');
 
   function setBusy(busy) {
     button.disabled = busy;
@@ -72,10 +68,8 @@ export function init() {
   $('#pay-options').addEventListener('change', (e) => {
     payment = e.target.value;
     showError('');
-    $('#pay-email').hidden = !needsEmail();
     if (!button.disabled) setBusy(false);
   });
-  emailInput.addEventListener('input', () => setFieldError(emailInput, ''));
   // Si vuelve atrás desde Mercado Pago, el navegador puede mostrar esta página como la dejó: va a la del pedido.
   addEventListener('pageshow', (e) => { if (e.persisted && !getCart().items.length) location.reload(); });
 
@@ -86,22 +80,13 @@ export function init() {
       $('#pay-options input:not(:disabled)')?.focus();
       return;
     }
-    const data = { ...buyer };
-    if (needsEmail()) {
-      data.email = emailInput.value.trim();
-      if (!isEmail(data.email)) {
-        setFieldError(emailInput, data.email ? 'Revisá el correo: parece incompleto.' : 'Escribí tu correo.');
-        emailInput.focus();
-        return;
-      }
-    }
     setBusy(true);
     try {
       const { redirect, pay } = await post('/api/pedidos', {
         items: cart.items.map(toOrderItem),
         delivery: { zone: cart.zone, zip: cart.zip, urgent: cart.urgent },
         coupon: cart.coupon?.code ?? '',
-        buyer: data,
+        buyer,
         payment,
         total: price.total,
       });

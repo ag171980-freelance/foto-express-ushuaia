@@ -32,7 +32,7 @@ export function init() {
     last_name: required('Escribí tu apellido.'),
     dni: (v) => (isDni(v) ? '' : 'El DNI tiene 7 u 8 números.'),
     phone: (v) => (isPhone(v) ? '' : 'Revisá el teléfono: faltan números.'),
-    email: (v) => (!v || isEmail(v) ? '' : 'Revisá el correo: parece incompleto.'),
+    email: (v) => (!v ? 'Escribí tu correo.' : isEmail(v) ? '' : 'Revisá el correo: parece incompleto.'),
     ...(isPickup ? {} : {
       address: (v) => (!v ? 'Escribí la calle y el número.' : /\d/.test(v) ? '' : 'Falta el número de la calle.'),
       city: required('Escribí la localidad o el barrio.'),
