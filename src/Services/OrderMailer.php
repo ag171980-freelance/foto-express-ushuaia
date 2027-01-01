@@ -12,7 +12,10 @@ final class OrderMailer
 
     public function placed(array $order): void
     {
-        $this->mailer->send($order['email'], "Recibimos tu pedido {$order['number']}", 'order-placed', ['order' => $order]);
+        $this->mailer->send($order['email'], "Recibimos tu pedido {$order['number']}", 'order-placed', [
+            'order' => $order,
+            'preview' => $this->message($order, OrderStatus::AwaitingPayment),
+        ]);
         if ($order['payment_method'] !== MercadoPagoPayments::METHOD) {   // si paga en la web, al local le avisa recién cuando está pago
             $this->tellShop($order);
         }
@@ -52,11 +55,14 @@ final class OrderMailer
             default => null,
         };
         if ($subject !== null) {
-            $this->mailer->send($order['email'], $subject, 'order-status', ['order' => $order, 'message' => $this->message($order, $status)]);
+            $this->mailer->send($order['email'], $subject, 'order-status', [
+                'order' => ['state' => $status] + $order,   // $order puede traer todavía el estado anterior
+                'preview' => $this->message($order, $status),
+            ]);
         }
     }
 
-    /** Texto para el mail y para el botón de WhatsApp del panel. */
+    /** Texto para la vista previa del mail y para el botón de WhatsApp del panel. */
     public function message(array $order, OrderStatus $status): string
     {
         $place = $this->settings->fullAddress() . ', ' . lc_first((string) $this->settings->get('hours'));

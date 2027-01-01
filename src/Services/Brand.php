@@ -20,6 +20,24 @@ final class Brand
         return ($luminance + 0.05) / 0.0585 >= 1.05 / ($luminance + 0.05) ? self::INK : self::WHITE;
     }
 
+    /** El logo en JPEG, cuadrado y con fondo blanco. Vacío si no hay o no se puede leer. */
+    public static function logoJpeg(string $path, int $size): string
+    {
+        $file = PUBLIC_DIR . '/' . $path;
+        $source = $path !== '' && is_file($file) ? @imagecreatefromstring((string) file_get_contents($file)) : false;
+        if (!$source) {
+            return '';
+        }
+        $scale = $size / max(imagesx($source), imagesy($source));
+        [$width, $height] = [(int) round(imagesx($source) * $scale), (int) round(imagesy($source) * $scale)];
+        $canvas = imagecreatetruecolor($size, $size);
+        imagefill($canvas, 0, 0, (int) imagecolorallocate($canvas, 255, 255, 255));
+        imagecopyresampled($canvas, $source, intdiv($size - $width, 2), intdiv($size - $height, 2), 0, 0, $width, $height, imagesx($source), imagesy($source));
+        ob_start();
+        imagejpeg($canvas, null, 90);
+        return (string) ob_get_clean();
+    }
+
     public static function faviconDataUri(string $initials, string $color, string $textColor): string
     {
         return 'data:image/svg+xml,' . rawurlencode(

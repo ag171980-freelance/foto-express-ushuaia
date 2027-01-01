@@ -1,5 +1,4 @@
 <?php /** @var string $link */ ?>
-<h1 style="font-size:22px;margin:0 0 12px">Creá una contraseña nueva</h1>
-<p>Entrá a este enlace para elegirla. Vence en una hora.</p>
-<p><a href="<?= e($link) ?>" style="color:#19171c;font-weight:bold"><?= e($link) ?></a></p>
-<p>Si no lo pediste, no hace falta que hagas nada.</p>
+<?= $this->partial('emails/_title', ['icon' => 'lock-key', 'title' => 'Creá una contraseña nueva', 'lead' => 'Tocá el botón para elegirla. El enlace vence en una hora.']) ?>
+<?= $this->partial('emails/_button', ['href' => $link, 'label' => 'Crear mi contraseña']) ?>
+<p style="margin:18px 0 0;font-size:14px;color:#5b5866">Si no lo pediste, no hace falta que hagas nada.</p>

@@ -16,7 +16,12 @@ final class View
     {
         extract($__data, EXTR_SKIP);
         ob_start();
-        require ROOT . "/views/$__template.php";
+        try {
+            require ROOT . "/views/$__template.php";
+        } catch (\Throwable $__error) {
+            ob_end_clean();   // que lo que se llegó a armar no aparezca en otra página
+            throw $__error;
+        }
         return (string) ob_get_clean();
     }
 }

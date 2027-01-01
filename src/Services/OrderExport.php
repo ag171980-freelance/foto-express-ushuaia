@@ -87,7 +87,7 @@ final class OrderExport
             $this->settings->get('name') . ": $label",
             plural(count($orders), 'pedido', 'pedidos') . '. Cobrado, sin los cancelados: ' . money(array_sum(array_column($paid, 'total'))) . '. Lista del ' . date_es(date('Y-m-d H:i'), true) . '.',
             [['Pedido', 48], ['Fecha', 54], ['Cliente', 110], ['Teléfono', 78], ['Productos', 212], ['Entrega', 60], ['Pago', 88], ['Estado', 78], ['Total', 58, true]],
-            $this->logo()
+            Brand::logoJpeg((string) $this->settings->get('logo'), 240)
         );
         $file = tempnam(ROOT . '/storage', 'exp');
         file_put_contents($file, $table->build(array_map(static fn ($o) => [
@@ -124,25 +124,5 @@ final class OrderExport
         // Como texto: aunque un cliente escriba una fórmula, Excel no la ejecuta.
         $text = htmlspecialchars((string) preg_replace('/[^\x{9}\x{A}\x{20}-\x{D7FF}\x{E000}-\x{FFFD}\x{10000}-\x{10FFFF}]/u', '', $value), ENT_XML1 | ENT_QUOTES, 'UTF-8');
         return "<c r=\"$ref\" s=\"$style\" t=\"inlineStr\"><is><t xml:space=\"preserve\">$text</t></is></c>";
-    }
-
-    /** Logo de la tienda en JPEG, con fondo blanco. Vacío si no hay o no se puede leer. */
-    private function logo(): string
-    {
-        $path = (string) $this->settings->get('logo');
-        $file = PUBLIC_DIR . '/' . $path;
-        $source = $path !== '' && is_file($file) ? @imagecreatefromstring((string) file_get_contents($file)) : false;
-        if (!$source) {
-            return '';
-        }
-        $size = 240;
-        $scale = $size / max(imagesx($source), imagesy($source));
-        [$width, $height] = [(int) round(imagesx($source) * $scale), (int) round(imagesy($source) * $scale)];
-        $canvas = imagecreatetruecolor($size, $size);
-        imagefill($canvas, 0, 0, (int) imagecolorallocate($canvas, 255, 255, 255));
-        imagecopyresampled($canvas, $source, intdiv($size - $width, 2), intdiv($size - $height, 2), 0, 0, $width, $height, imagesx($source), imagesy($source));
-        ob_start();
-        imagejpeg($canvas, null, 90);
-        return (string) ob_get_clean();
     }
 }

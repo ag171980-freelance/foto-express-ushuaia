@@ -22,6 +22,8 @@ Si la base ya existía, después de traer cambios: `php bin/actualizar.php`. Agr
 
 En local los mails no salen: quedan en `storage/logs/mails.log`.
 
+**Mails.** Las plantillas están en `views/emails/`. El logo y los íconos viajan adentro de cada mail (`src/Services/EmailImages.php`). Para verlos en el navegador: `php tests/correos.php carpeta`, que además controla que no falte ninguna imagen.
+
 `php bin/instalar.php --de-cero` borra **todo**, pedidos incluidos, y vuelve a los datos de ejemplo.
 
 ## Carpetas
