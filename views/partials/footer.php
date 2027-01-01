@@ -32,5 +32,6 @@ $address = app(App\Services\Settings::class)->fullAddress();
   <div class="container footer-base">
     <span>© <?= date('Y') ?> <?= e(setting('name')) ?></span>
     <?php if (setting('legal_name')): ?><span><?= e(setting('legal_name')) ?></span><?php endif ?>
+    <span>Desarrollado por <a href="https://australsolutions.com.ar" target="_blank" rel="noopener">Austral Solutions</a></span>
   </div>
 </footer>
