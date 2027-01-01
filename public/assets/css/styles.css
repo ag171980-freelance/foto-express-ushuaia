@@ -445,6 +445,9 @@ p { margin: 0; }
 .site-footer a:hover { color: var(--text); text-decoration: underline; }
 .footer-base { display: flex; flex-wrap: wrap; gap: .5rem 2rem; padding-block: 24px 32px; margin-top: 40px; border-top: 1px solid var(--line); color: var(--muted); font-size: .88rem; }
 .footer-base a { color: var(--text); text-decoration: underline; text-underline-offset: .2em; }
+@media (min-width: 600px) { .footer-base span:last-child { margin-left: auto; } }
+/* El crédito va a la derecha: se le deja lugar abajo al botón flotante de WhatsApp para que no lo tape. */
+@media (min-width: 600px) and (max-width: 1360px) { body:has(.wa-float) .footer-base { padding-bottom: 92px; } }
 @media (min-width: 900px) { .footer-grid { grid-template-columns: 1.6fr 1fr 1fr 1fr; } .footer-brand { grid-column: auto; } }
 
 .wa-float {
