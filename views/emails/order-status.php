@@ -1,5 +1,5 @@
 <?php
-/** Pago recibido, listo para retirar o en camino. @var array $order Con el estado nuevo. */
+/** Pago recibido, listo para retirar, en camino o entregado. @var array $order Con el estado nuevo. */
 use App\Services\OrderStatus;
 
 $isReady = $order['state'] === OrderStatus::Ready;
@@ -8,7 +8,9 @@ $time = $order['is_urgent'] ? (string) setting('urgent_time') : ($order['ready_h
     OrderStatus::InProduction => ['check', 'ok', '¡Recibimos tu pago!', "Gracias, {$order['first_name']}. Ya estamos imprimiendo tu pedido." . ($time ? " Va a estar listo en $time y te avisamos." : ' Te avisamos cuando esté listo.')],
     OrderStatus::Ready => ['storefront', 'ok', '¡Tu pedido está listo!', "{$order['first_name']}, ya podés pasar a buscarlo."],
     OrderStatus::Shipped => ['truck', '', 'Tu pedido está en camino', "{$order['first_name']}, ya salió para {$order['address']}, {$order['city']}."],
+    OrderStatus::Delivered => ['check', 'ok', '¡Gracias por tu compra!', "{$order['first_name']}, ya " . ($order['is_pickup'] ? 'retiraste' : 'recibiste') . ' tu pedido. Esperamos que te guste cómo quedó.'],
 };
+$whatsapp = $order['state'] === OrderStatus::Delivered ? whatsapp_url("Hola, tengo una consulta por el pedido {$order['number']}") : '';
 $maps = (string) setting('maps_url');
 $link = absolute_url("/pedido/{$order['token']}");
 ?>
@@ -26,4 +28,5 @@ $link = absolute_url("/pedido/{$order['token']}");
 <?php else: ?>
   <?= $this->partial('emails/_order', ['order' => $order]) ?>
   <?= $this->partial('emails/_button', ['href' => $link, 'label' => 'Ver mi pedido']) ?>
+  <?php if ($whatsapp): ?><p style="margin:18px 0 0;text-align:center;color:#5b5866">¿Algo no está bien? <a href="<?= e($whatsapp) ?>" style="color:#19171c;font-weight:bold">Escribinos por WhatsApp</a></p><?php endif ?>
 <?php endif ?>

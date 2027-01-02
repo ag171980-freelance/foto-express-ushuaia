@@ -26,6 +26,7 @@ $mails = [
     'pagado' => ['order-status', ['order' => ['state' => OrderStatus::InProduction] + $order]],
     'listo' => ['order-status', ['order' => ['state' => OrderStatus::Ready] + $order]],
     'enviado' => ['order-status', ['order' => ['state' => OrderStatus::Shipped, 'is_pickup' => 0, 'shipping_name' => 'Tolhuin'] + $order]],
+    'entregado' => ['order-status', ['order' => ['state' => OrderStatus::Delivered] + $order]],
     'local-pedido' => ['order-admin', ['order' => ['paid_at' => '2027-01-01 10:00:00', 'is_urgent' => 1] + $order]],
     'local-pago' => ['payment-review', ['order' => $order, 'text' => 'Se devolvió el pago de este pedido.']],
     'local-consulta' => ['contact', ['message' => ['reason' => array_key_first(App\Repositories\ContentRepository::REASONS), 'name' => 'Ana', 'email' => 'ana@example.com', 'phone' => '', 'order_number' => '', 'body' => "Hola.\n¿Abren hoy?"]]],

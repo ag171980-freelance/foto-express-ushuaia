@@ -52,6 +52,7 @@ final class OrderMailer
             OrderStatus::InProduction => "Recibimos el pago de tu pedido {$order['number']}",
             OrderStatus::Ready => "Tu pedido {$order['number']} está listo para retirar",
             OrderStatus::Shipped => "Tu pedido {$order['number']} está en camino",
+            OrderStatus::Delivered => "Entregamos tu pedido {$order['number']}",
             default => null,
         };
         if ($subject !== null) {
