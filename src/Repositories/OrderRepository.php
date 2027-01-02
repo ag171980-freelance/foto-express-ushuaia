@@ -117,6 +117,11 @@ final class OrderRepository
         $this->db->update('orders', ['paid_at' => date('Y-m-d H:i:s'), 'paid_by' => $adminId], $id);
     }
 
+    public function markUnpaid(int $id): void
+    {
+        $this->db->update('orders', ['paid_at' => null, 'paid_by' => null], $id);
+    }
+
     /** Un pago por Mercado Pago lo pasa a producción. Devuelve false si ya estaba pago o cancelado. */
     public function markPaidOnline(int $id): bool
     {

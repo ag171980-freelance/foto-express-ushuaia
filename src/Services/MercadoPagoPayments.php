@@ -100,6 +100,12 @@ final class MercadoPagoPayments
         foreach ($open as $row) {
             $this->cancelRemote($row['id']);
         }
+        return $this->isPaid($order);
+    }
+
+    /** ¿Lo dio por pagado Mercado Pago, y no alguien del local? */
+    public function isPaid(array $order): bool
+    {
         return (bool) $this->db->value('SELECT 1 FROM mercadopago_orders WHERE order_id = ? AND is_applied = 1', [$order['id']]);
     }
 

@@ -90,6 +90,7 @@ final class OrderController extends AdminController
             'whatsappText' => "Hola {$order['first_name']}. " . $this->mailer->message($order, $order['state'])
                 . ($isUnpaidOnline ? ' Podés pagarlo acá: ' . absolute_url("/pedido/{$order['token']}") : ''),
             'payStage' => $isUnpaidOnline ? $this->mercadoPago->stage($order) : '',
+            'isPaidOnline' => $this->mercadoPago->isPaid($order),
             'reviews' => $this->mercadoPago->reviews($id),
             'receipt' => $this->mercadoPago->receipt($id),
         ]);
@@ -107,6 +108,21 @@ final class OrderController extends AdminController
         }
         $next = $this->service->advance($order, (int) $this->auth->user()['id']);
         return $this->back("/admin/pedidos/$id", "El pedido pasó a: {$next->label()}.");
+    }
+
+    /** Vuelve al paso anterior, para corregir un error. */
+    public function stepBack(Request $request, int $id): Response
+    {
+        $order = $this->order($id);
+        if ($request->input('from') !== $order['status']) {
+            return $this->back("/admin/pedidos/$id", 'El pedido ya había cambiado de estado. Revisalo.', 'info');
+        }
+        if ($order['state'] === OrderStatus::InProduction && !$this->auth->can(Permission::OrdersPay)) {
+            throw new HttpException(403, 'Tu cuenta no tiene permiso para deshacer pagos. Pedíselo al dueño del local.');
+        }
+        $notify = $request->input('notify') !== '' && $order['email'] !== '';
+        $previous = $this->service->stepBack($order, $this->auth->user(), $notify);
+        return $this->back("/admin/pedidos/$id", "El pedido volvió a: {$previous->label()}." . ($notify ? ' Le mandamos la corrección al cliente.' : ''));
     }
 
     public function confirmPrinted(Request $request, int $id): Response

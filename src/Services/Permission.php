@@ -36,7 +36,7 @@ enum Permission: string
         return match ($controller) {
             Admin\OrderController::class => match ($action) {
                 'index', 'export', 'show', 'downloadAll', 'downloadPhoto', 'note' => self::Orders,
-                'advance' => self::Orders,   // para confirmar un pago, además, OrdersPay (lo controla OrderController)
+                'advance', 'stepBack' => self::Orders,   // para confirmar un pago o deshacerlo, además, OrdersPay (lo controla OrderController)
                 'confirmPrinted' => self::OrdersPrinted,
                 'paymentReviewed' => self::OrdersPay,
                 'cancel' => self::OrdersCancel,

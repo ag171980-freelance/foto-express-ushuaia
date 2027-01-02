@@ -228,6 +228,9 @@
 @container panel (min-width: 1100px) { .sales-chart .chart { height: 280px; } }
 
 .sales-chart { display: grid; gap: 20px; }
+.step-back { flex-basis: 100%; }
+.step-back summary { width: max-content; max-width: 100%; padding-block: 6px; color: var(--muted); text-decoration: underline; text-underline-offset: .2em; cursor: pointer; }
+.step-back form { display: grid; justify-items: start; gap: 12px; margin-top: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
 .sales-chart summary { width: max-content; font-weight: 600; cursor: pointer; }
 .chart { --axis: 84px; position: relative; height: 220px; margin: 8px 0 26px; font-size: .82rem; color: var(--muted); }
 .chart-line { position: absolute; left: var(--axis); right: 0; bottom: calc(var(--at) * 100%); border-top: 1px solid var(--line); }

@@ -106,6 +106,28 @@ final class OrderService
         return $next;
     }
 
+    /** Vuelve al paso anterior, para corregir un error. Queda anotado quién lo hizo. */
+    public function stepBack(array $order, array $admin, bool $notify): OrderStatus
+    {
+        $previous = $order['state']->previous((bool) $order['is_pickup']) ?? throw new HttpException(409, 'Este pedido no se puede volver atrás.');
+        if ($previous === OrderStatus::AwaitingPayment && $this->mercadoPago->isPaid($order)) {
+            throw new HttpException(409, 'El pago lo confirmó Mercado Pago: no se puede deshacer.');
+        }
+        $this->db->transaction(function () use ($order, $previous, $admin) {
+            $id = (int) $order['id'];
+            $this->orders->setStatus($id, $previous);
+            if ($previous === OrderStatus::AwaitingPayment) {
+                $this->orders->markUnpaid($id);
+            }
+            $line = date('d/m/Y H:i') . ": {$admin['name']} lo volvió de «{$order['state']->label()}» a «{$previous->label()}».";
+            $this->orders->setNote($id, ltrim("{$order['internal_note']}\n$line"));
+        });
+        if ($notify) {
+            $this->mailer->corrected($order, $previous);
+        }
+        return $previous;
+    }
+
     /** El local confirma que ya imprimió: se borran las fotos y no se pueden recuperar. */
     public function confirmPrinted(array $order): int
     {

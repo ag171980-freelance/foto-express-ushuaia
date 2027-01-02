@@ -67,6 +67,7 @@ return static function (Router $r): void {
     $r->get('/admin/pedidos/{id}/fotos', [Admin\OrderController::class, 'downloadAll']);
     $r->get('/admin/fotos/{id}', [Admin\OrderController::class, 'downloadPhoto']);
     $r->post('/admin/pedidos/{id}/avanzar', [Admin\OrderController::class, 'advance']);
+    $r->post('/admin/pedidos/{id}/volver', [Admin\OrderController::class, 'stepBack']);
     $r->post('/admin/pedidos/{id}/impreso', [Admin\OrderController::class, 'confirmPrinted']);
     $r->post('/admin/pedidos/{id}/cancelar', [Admin\OrderController::class, 'cancel']);
     $r->post('/admin/pedidos/{id}/revisado', [Admin\OrderController::class, 'paymentReviewed']);

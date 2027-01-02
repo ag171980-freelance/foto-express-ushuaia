@@ -59,6 +59,17 @@ enum OrderStatus: string
         };
     }
 
+    /** Paso anterior, para corregir un error, o null si no hay. */
+    public function previous(bool $isPickup): ?self
+    {
+        return match ($this) {
+            self::InProduction => self::AwaitingPayment,
+            self::Ready, self::Shipped => self::InProduction,
+            self::Delivered => $isPickup ? self::Ready : self::Shipped,
+            default => null,
+        };
+    }
+
     /** Texto del botón que lleva a este estado. */
     public function actionLabel(): string
     {

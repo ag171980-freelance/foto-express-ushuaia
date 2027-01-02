@@ -1,5 +1,5 @@
 <?php
-/** @var array $order @var array<int, array[]> $photosByItem @var string $whatsappText @var string $paidBy Quién confirmó el pago
+/** @var array $order @var array<int, array[]> $photosByItem @var string $whatsappText @var string $paidBy Quién confirmó el pago @var bool $isPaidOnline Lo confirmó Mercado Pago
  *  @var string $payStage Cómo está el pago de Mercado Pago, si falta @var string[] $reviews Pagos para revisar
  *  @var ?array $receipt Datos del pago con Mercado Pago */
 use App\Services\OrderStatus;
@@ -11,6 +11,16 @@ $next = $status->next((bool) $order['is_pickup']);
 $photos = array_merge(...array_values($photosByItem));
 $bytes = array_sum(array_column($photos, 'size_bytes'));
 $path = "/admin/pedidos/{$order['id']}";
+$previous = $status->previous((bool) $order['is_pickup']);
+// Un pago que confirmó Mercado Pago no se deshace: la plata entró.
+$canStepBack = $previous && ($previous !== OrderStatus::AwaitingPayment || (!$isPaidOnline && admin_can(Permission::OrdersPay)));
+$confirmNext = match ($next) {
+    OrderStatus::InProduction => '¿Ya te pagaron ' . money((int) $order['total']) . " del pedido {$order['number']}?",
+    OrderStatus::Ready => "¿El pedido {$order['number']} ya está listo para retirar?",
+    OrderStatus::Shipped => "¿El pedido {$order['number']} ya salió?",
+    OrderStatus::Delivered => "¿{$order['first_name']} ya " . ($order['is_pickup'] ? 'retiró' : 'recibió') . " el pedido {$order['number']}?",
+    default => '',
+} . ($order['email'] ? " Le avisamos a {$order['first_name']} por correo." : '');
 $canPrint = $photos && admin_can(Permission::OrdersPrinted) && !in_array($status, [OrderStatus::AwaitingPayment, OrderStatus::Cancelled], true);
 $phone = digits($order['phone']);
 $whatsapp = whatsapp_url($whatsappText, str_starts_with($phone, '54') ? $phone : '549' . ltrim($phone, '0'));
@@ -46,7 +56,7 @@ $whatsapp = whatsapp_url($whatsappText, str_starts_with($phone, '54') ? $phone :
       </form>
     <?php endif ?>
   <?php elseif ($next && ($status !== OrderStatus::AwaitingPayment || admin_can(Permission::OrdersPay))): ?>
-    <form method="post" action="<?= url("$path/avanzar") ?>">
+    <form method="post" action="<?= url("$path/avanzar") ?>" data-confirm="<?= e($confirmNext) ?>">
       <?= csrf_field() ?><input type="hidden" name="from" value="<?= $status->value ?>">
       <button class="btn btn-primary" type="submit"><?= icon($next->icon()) ?><?= e($next->actionLabel()) ?></button>
     </form>
@@ -56,6 +66,17 @@ $whatsapp = whatsapp_url($whatsappText, str_starts_with($phone, '54') ? $phone :
     <form method="post" action="<?= url("$path/cancelar") ?>" data-confirm="¿Cancelar el pedido <?= e($order['number']) ?>? También se borran sus fotos.<?= $order['paid_at'] ? ' El pago no se devuelve solo: hay que devolverlo aparte.' : '' ?>">
       <?= csrf_field() ?><button class="btn btn-ghost is-danger" type="submit">Cancelar pedido</button>
     </form>
+  <?php endif ?>
+  <?php if ($canStepBack): ?>
+    <details class="step-back">
+      <summary>¿Lo marcaste por error?</summary>
+      <form method="post" action="<?= url("$path/volver") ?>">
+        <?= csrf_field() ?><input type="hidden" name="from" value="<?= $status->value ?>">
+        <p>El pedido vuelve a <b><?= e($previous->label()) ?></b><?= $previous === OrderStatus::AwaitingPayment ? ' y deja de figurar como cobrado' : '' ?>. Queda anotado en la nota interna.</p>
+        <?php if ($order['email']): ?><label class="check"><input type="checkbox" name="notify" value="1" checked>Avisarle a <?= e($order['first_name']) ?> por correo que fue un error</label><?php endif ?>
+        <button class="btn btn-ghost" type="submit"><?= icon('arrow-counter-clockwise') ?>Volver al paso anterior</button>
+      </form>
+    </details>
   <?php endif ?>
 </div>
 

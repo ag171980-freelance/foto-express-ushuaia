@@ -12,7 +12,7 @@ $router = new Router();
 (require ROOT . '/src/routes.php')($router);
 
 $expected = [
-    'pedidos' => ['GET /admin', 'GET /admin/exportar/excel', 'GET /admin/pedidos/1', 'GET /admin/pedidos/1/fotos', 'GET /admin/fotos/1', 'POST /admin/pedidos/1/avanzar', 'POST /admin/pedidos/1/nota'],
+    'pedidos' => ['GET /admin', 'GET /admin/exportar/excel', 'GET /admin/pedidos/1', 'GET /admin/pedidos/1/fotos', 'GET /admin/fotos/1', 'POST /admin/pedidos/1/avanzar', 'POST /admin/pedidos/1/volver', 'POST /admin/pedidos/1/nota'],
     'pedidos.impresos' => ['POST /admin/pedidos/1/impreso'],
     'pedidos.cobrar' => ['POST /admin/pedidos/1/revisado'],
     'pedidos.cancelar' => ['POST /admin/pedidos/1/cancelar'],

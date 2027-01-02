@@ -63,6 +63,24 @@ final class OrderMailer
         }
     }
 
+    /** El local marcó un paso por error y lo volvió atrás. $order trae el estado equivocado. */
+    public function corrected(array $order, OrderStatus $status): void
+    {
+        $message = "{$order['first_name']}, " . match ($order['state']) {
+            OrderStatus::InProduction => 'te avisamos por error que habíamos recibido tu pago, pero todavía no lo tenemos registrado. Si ya lo hiciste, escribinos.',
+            OrderStatus::Ready => 'te avisamos por error que tu pedido estaba listo. Todavía lo estamos preparando y te avisamos cuando puedas retirarlo.',
+            OrderStatus::Shipped => 'te avisamos por error que tu pedido estaba en camino. Todavía lo estamos preparando y te avisamos cuando salga.',
+            default => $status === OrderStatus::Ready
+                ? 'te avisamos por error que ya habías retirado tu pedido. Sigue listo, esperándote en el local.'
+                : 'te avisamos por error que ya habías recibido tu pedido. Sigue en camino.',
+        };
+        $this->mailer->send($order['email'], "Corrección sobre tu pedido {$order['number']}", 'order-corrected', [
+            'order' => ['state' => $status] + $order,
+            'message' => $message,
+            'preview' => $message,
+        ]);
+    }
+
     /** Texto para la vista previa del mail y para el botón de WhatsApp del panel. */
     public function message(array $order, OrderStatus $status): string
     {
