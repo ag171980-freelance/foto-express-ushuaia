@@ -2,6 +2,7 @@
 import { getCart, itemQty, newItemId, saveCart, updateBadge } from '../cart.js';
 import { $, esc, icon, money, plural, scrollBehavior, toast } from '../core/dom.js';
 import { nextTier, tierFor } from '../core/pricing.js';
+import { IDEAL_DPI, MIN_DPI, isLowResolution, pixelsFor } from '../core/resolution.js';
 import { bestPrice, cm, frameStyle, maxPercent, packPrice, productBySlug, shop, sizes, turnsFrame, url } from '../core/shop.js';
 import { slide } from '../core/slide.js';
 import { PhotoPicker } from '../photo-picker.js';
@@ -50,6 +51,7 @@ export function init() {
             <button type="button" data-step="1" aria-label="Una copia más">${icon('plus')}</button>
           </span>
         </div>
+        ${isLowResolution(photo, chosen.size) ? `<p class="photo-warning">${icon('warning-circle')}<span>Puede salir borrosa. ${sizeAdvice(photo)}</span></p>` : ''}
       </div>`;
   }
 
@@ -83,14 +85,13 @@ export function init() {
   const hasTiers = () => chosen.size.discount && shop.tiers.length > 0;
 
   function renderSpecs(s) {
-    const pixels = (cm, dpi) => Math.round(cm / 2.54 * dpi);
     const image = s.frame ?? s;
-    const resolution = (dpi) => `${pixels(image.width, dpi)} × ${pixels(image.height, dpi)} px`;
+    const resolution = (dpi) => `${pixelsFor(image.width, dpi)} × ${pixelsFor(image.height, dpi)} px`;
     $('#spec-list').innerHTML = [
       ['Medida', `${cm(s.width)} × ${cm(s.height)} cm`],
       ...(s.frame ? [['Imagen', `${cm(s.frame.width)} × ${cm(s.frame.height)} cm`]] : []),
-      ['Resolución ideal', resolution(300)],
-      ['Resolución mínima', resolution(150)],
+      ['Resolución ideal', resolution(IDEAL_DPI)],
+      ['Resolución mínima', resolution(MIN_DPI)],
       ['Papel', s.lustreOnly ? 'Fotográfico, lustre' : 'Fotográfico, brillo o lustre'],
       ['Terminación', s.frame ? 'Marco blanco' : 'Con o sin borde blanco'],
       ...(s.readyHours ? [['Listo en', `${s.readyHours} hs hábiles`]] : []),
@@ -120,11 +121,28 @@ export function init() {
       <div class="r"><span>${plural(qty, 'copia', 'copias')} × ${money(s.price)}</span><span>${money(gross)}</span></div>
       ${discount ? `<div class="r saving"><span>Descuento ${tier.percent}%</span><span>- ${money(discount)}</span></div>` : ''}
       <div class="r total"><span>Total</span><span>${money(gross - discount)}</span></div>
-      ${missing ? `<p class="pack-note">${icon('info')}Se venden de a ${s.pack}: sumá ${plural(missing, 'copia', 'copias')} más.</p>` : ''}`
+      ${missing ? `<p class="pack-note">${icon('info')}Se venden de a ${s.pack}: sumá ${plural(missing, 'copia', 'copias')} más.</p>` : ''}
+      ${resolutionWarning()}`
       : '<p class="muted">Subí al menos una foto para ver el precio.</p>';
 
     $('#add-btn').disabled = !picker.isReady || missing > 0;
     $('#add-btn span').textContent = picker.isUploading ? 'Subiendo fotos' : editing ? 'Guardar cambios' : 'Agregar al carrito';
+  }
+
+  /** El tamaño más grande en el que esa foto sale bien. */
+  function sizeAdvice(photo) {
+    const [best] = sizes.filter((s) => !s.frame && !isLowResolution(photo, s)).sort((a, b) => b.width * b.height - a.width * a.height);
+    return best ? `Hasta ${esc(best.name)} sale bien.` : 'Si tenés la original, subila en mejor calidad.';
+  }
+
+  /** Avisa, pero deja comprar igual. */
+  function resolutionWarning() {
+    const low = picker.photos.filter((p) => isLowResolution(p, chosen.size));
+    if (!low.length) return '';
+    const total = picker.photos.length;
+    const which = total === 1 ? 'Tu foto tiene' : low.length === 1 ? `Una de tus ${total} fotos tiene` : low.length === total ? 'Tus fotos tienen' : `${low.length} de tus ${total} fotos tienen`;
+    const advice = low.length === 1 ? sizeAdvice(low[0]) : 'Debajo de cada una ves hasta qué tamaño sale bien.';
+    return `<p class="design-warning">${icon('warning-circle')}<span>${which} poca resolución para ${esc(chosen.size.name)} y ${low.length === 1 ? 'puede salir borrosa' : 'pueden salir borrosas'}. ${advice}</span></p>`;
   }
 
   function renderLadder(total, inCart) {

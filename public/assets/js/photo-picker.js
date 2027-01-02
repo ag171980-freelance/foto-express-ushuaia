@@ -13,7 +13,7 @@ const NO_PREVIEW = url('/assets/img/foto-sin-vista.svg');
 const isPhoto = (file) => file.type.startsWith('image/') || /\.(heic|heif)$/i.test(file.name);
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
-/** Miniatura en JPG. null si el navegador no puede leer la foto (HEIC fuera de Safari). */
+/** Miniatura en JPG y medidas de la foto en píxeles. null si el navegador no puede leer la foto (HEIC fuera de Safari). */
 async function makeThumb(file) {
   const source = URL.createObjectURL(file);
   try {
@@ -26,7 +26,7 @@ async function makeThumb(file) {
     canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
     canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
     const blob = await new Promise((resolve) => { canvas.toBlob(resolve, 'image/jpeg', 0.78); });
-    return blob && { blob, land: canvas.width > canvas.height };
+    return blob && { blob, land: canvas.width > canvas.height, w: image.naturalWidth, h: image.naturalHeight };
   } catch {
     return null;
   } finally {
@@ -58,7 +58,7 @@ export class PhotoPicker {
 
   /** Lo que se guarda en el carrito. */
   toCart() {
-    return this.photos.map(({ token, name, src, land, qty }) => ({ token, name, src, land, qty }));
+    return this.photos.map(({ token, name, src, land, w, h, qty }) => ({ token, name, src, land, w, h, qty }));
   }
 
   clear() {
@@ -171,7 +171,7 @@ export class PhotoPicker {
     const thumb = await makeThumb(photo.file);
     if (thumb) {
       photo.src = URL.createObjectURL(thumb.blob);
-      photo.land = thumb.land;
+      Object.assign(photo, { land: thumb.land, w: thumb.w, h: thumb.h });
       this.#refresh(photo);
     }
     const form = new FormData();
