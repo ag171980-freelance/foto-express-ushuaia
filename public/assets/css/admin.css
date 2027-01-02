@@ -317,3 +317,4 @@
 /* ---------- Ingreso ---------- */
 .admin-login { display: grid; place-items: center; min-height: 100vh; padding: 20px; }
 .admin-login .panel { display: grid; gap: 20px; width: min(100%, 400px); padding: 28px; }
+.admin-login .panel p { margin: 0; overflow-wrap: anywhere; }

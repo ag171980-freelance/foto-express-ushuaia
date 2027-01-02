@@ -77,7 +77,7 @@ Para sumar un texto editable alcanza con agregarlo en `config/settings.php` y us
 
 **Cuentas del panel.** Hay dos roles. El superadmin (el dueño) ve y cambia todo, y crea las cuentas de rol admin en Cuentas. A cada admin le elige los accesos; vienen marcados los habituales: atender pedidos y consultas, y ver los productos sin cambiarlos. Los accesos y qué pide cada pantalla están en `src/Services/Permission.php`. Una pantalla nueva que no figure ahí queda solo para el superadmin. `php tests/permisos.php` lo comprueba.
 
-Las cuentas de superadmin se crean solo por consola, con `php bin/crear-admin.php`, que también sirve para recuperar el acceso. En cada pedido queda quién confirmó el pago (`orders.paid_by`).
+Las cuentas de superadmin se crean solo por consola, con `php bin/crear-admin.php`, que también sirve para recuperar el acceso si no se puede por mail. Cada cuenta puede crear una contraseña nueva desde «¿Olvidaste tu contraseña?», en el ingreso al panel: por eso tienen que tener un correo real. El enlace dura una hora y sirve una sola vez; no se guarda en la base, va firmado con la contraseña actual (`AdminAuth::resetToken`). En cada pedido queda quién confirmó el pago (`orders.paid_by`).
 
 **Pausa.** En Condiciones de venta se apagan los pedidos (por vacaciones, por ejemplo). La web se sigue viendo, muestra una ventana con el aviso y el servidor rechaza cualquier compra.
 

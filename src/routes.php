@@ -54,9 +54,13 @@ return static function (Router $r): void {
     $r->post('/cuenta', [AccountController::class, 'update']);
     $r->post('/salir', [AccountController::class, 'logout']);
 
-    // Panel. Todo /admin pide ingreso, salvo /admin/ingresar (ver Kernel).
+    // Panel. Todo /admin pide ingreso, salvo ingresar y recuperar la contraseña (ver Kernel).
     $r->get('/admin/ingresar', [Admin\AuthController::class, 'form']);
     $r->post('/admin/ingresar', [Admin\AuthController::class, 'login']);
+    $r->get('/admin/recuperar', [Admin\AuthController::class, 'forgotForm']);
+    $r->post('/admin/recuperar', [Admin\AuthController::class, 'forgot']);
+    $r->get('/admin/recuperar/{token}', [Admin\AuthController::class, 'resetForm']);
+    $r->post('/admin/recuperar/{token}', [Admin\AuthController::class, 'reset']);
     $r->post('/admin/salir', [Admin\AuthController::class, 'logout']);
     $r->get('/admin/clave', [Admin\AuthController::class, 'passwordForm']);
     $r->post('/admin/clave', [Admin\AuthController::class, 'changePassword']);

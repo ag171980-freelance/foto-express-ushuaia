@@ -12,6 +12,8 @@ final class AdminAuth
 {
     public const PASSWORD_RULE = 'Usá entre 10 y 72 caracteres.';
 
+    private const RESET_TTL = 3600;
+
     private array|false|null $user = null;
 
     public function __construct(private Database $db, private Session $session, private Throttle $throttle)
@@ -25,10 +27,32 @@ final class AdminAuth
         if (!$admin || !password_verify($password, $admin['password_hash']) || !$admin['is_active']) {
             return false;
         }
-        $this->throttle->clear('admin-login');
-        $this->session->regenerate();
-        $this->session->set('admin_id', (int) $admin['id']);
-        $this->session->set('admin_key', self::sessionKey($admin['password_hash']));
+        $this->login((int) $admin['id'], $admin['password_hash']);
+        return true;
+    }
+
+    /** Token para crear una contraseña nueva, o null si no hay una cuenta activa con ese correo. */
+    public function createResetToken(string $email): ?string
+    {
+        $admin = $this->db->one('SELECT * FROM admins WHERE email = ? AND is_active = 1', [mb_strtolower($email)]);
+        return $admin ? self::resetToken($admin, time() + self::RESET_TTL) : null;
+    }
+
+    public function isValidResetToken(string $token): bool
+    {
+        return $this->resetAdmin($token) !== null;
+    }
+
+    /** Guarda la contraseña nueva e ingresa. Las sesiones que estaban abiertas se cierran. */
+    public function resetPassword(string $token, string $password): bool
+    {
+        $admin = $this->resetAdmin($token);
+        if (!$admin) {
+            return false;
+        }
+        $hash = password_hash($password, PASSWORD_DEFAULT);
+        $this->db->update('admins', ['password_hash' => $hash], (int) $admin['id']);
+        $this->login((int) $admin['id'], $hash);
         return true;
     }
 
@@ -93,6 +117,29 @@ final class AdminAuth
         $this->session->forget('admin_id');
         $this->session->forget('admin_key');
         $this->session->regenerate();
+    }
+
+    private function login(int $id, string $passwordHash): void
+    {
+        $this->throttle->clear('admin-login');
+        $this->session->regenerate();
+        $this->session->set('admin_id', $id);
+        $this->session->set('admin_key', self::sessionKey($passwordHash));
+        $this->user = null;
+    }
+
+    private function resetAdmin(string $token): ?array
+    {
+        [$id, $expires] = array_map('intval', explode('-', $token) + [0, 0]);
+        $admin = $expires >= time() ? $this->db->one('SELECT * FROM admins WHERE id = ? AND is_active = 1', [$id]) : null;
+        return $admin && hash_equals(self::resetToken($admin, $expires), $token) ? $admin : null;
+    }
+
+    /** Se firma con la contraseña y el correo actuales: al cambiar cualquiera de los dos deja de servir, sin guardar nada en la base. */
+    private static function resetToken(array $admin, int $expires): string
+    {
+        $data = "{$admin['id']}-$expires";
+        return "$data-" . hash_hmac('sha256', "admin-reset|$data|{$admin['email']}", $admin['password_hash']);
     }
 
     private function load(): ?array

@@ -9,7 +9,7 @@ use Throwable;
 /** Recibe el pedido, controla permisos, llama al controlador y convierte los errores en respuestas. */
 final class Kernel
 {
-    private const PUBLIC_ADMIN_PATHS = ['/admin/ingresar'];
+    private const PUBLIC_ADMIN_PATHS = '#^/admin/(ingresar|recuperar(/[^/]+)?)$#D';
     /** Los llama otro servidor: no tienen sesión y se controlan por su firma. */
     private const SIGNED_PATHS = ['/avisos/mercadopago'];
 
@@ -61,7 +61,7 @@ final class Kernel
 
     private function needsAdmin(string $path): bool
     {
-        return ($path === '/admin' || str_starts_with($path, '/admin/')) && !in_array($path, self::PUBLIC_ADMIN_PATHS, true);
+        return ($path === '/admin' || str_starts_with($path, '/admin/')) && !preg_match(self::PUBLIC_ADMIN_PATHS, $path);
     }
 
     private function checkPost(Request $request): void

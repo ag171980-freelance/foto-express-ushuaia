@@ -35,6 +35,7 @@ $mails = [
     'local-pago' => ['payment-review', ['order' => $order, 'text' => 'Se devolvió el pago de este pedido.']],
     'local-consulta' => ['contact', ['message' => ['reason' => array_key_first(App\Repositories\ContentRepository::REASONS), 'name' => 'Ana', 'email' => 'ana@example.com', 'phone' => '', 'order_number' => '', 'body' => "Hola.\n¿Abren hoy?"]]],
     'clave' => ['password-reset', ['link' => 'https://example.com/recuperar/abc']],
+    'clave-panel' => ['password-reset', ['link' => 'https://example.com/admin/recuperar/abc', 'lead' => 'Es la que usás para entrar al panel del local. El enlace vence en una hora y sirve una sola vez.']],
 ];
 $images = $container->get(EmailImages::class);
 $failures = 0;

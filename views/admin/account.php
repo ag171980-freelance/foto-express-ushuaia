@@ -17,7 +17,7 @@ $check = static fn (Permission $p): string => '<label class="check"><input type=
   <?= csrf_field() ?>
   <div class="admin-fields is-three">
     <?= $this->partial('partials/field', ['name' => 'name', 'label' => 'Nombre', 'value' => $account['name'], 'error' => $errors['name'] ?? '', 'attrs' => 'autocomplete="off" maxlength="80" required']) ?>
-    <?= $this->partial('partials/field', ['name' => 'email', 'label' => 'Correo', 'type' => 'email', 'value' => $account['email'], 'error' => $errors['email'] ?? '', 'attrs' => 'autocomplete="off" maxlength="190" required', 'help' => 'Con este correo ingresa al panel.']) ?>
+    <?= $this->partial('partials/field', ['name' => 'email', 'label' => 'Correo', 'type' => 'email', 'value' => $account['email'], 'error' => $errors['email'] ?? '', 'attrs' => 'autocomplete="off" maxlength="190" required', 'help' => 'Con este correo ingresa al panel y recupera la contraseña: tiene que ser real.']) ?>
     <?= $account['id'] ? '' : $password ?>
   </div>
   <fieldset class="perms">

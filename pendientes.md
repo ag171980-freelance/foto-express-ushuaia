@@ -30,13 +30,9 @@ Trabajo por hacer en la web. Las preguntas al cliente van en `preguntas-para-el-
 
 ## «Olvidé mi contraseña» en el panel
 
-**Estado: sin hacer.** Los clientes de la tienda ya lo tienen; el panel no. Se puede programar antes, pero necesita los mails andando para servir.
+**Estado: hecho el 02/01/2027.** En el ingreso, «¿Olvidaste tu contraseña?» manda un enlace que dura 1 hora y sirve una sola vez. No le llega a una cuenta desactivada, y al cambiar la contraseña se cierran las sesiones abiertas.
 
-- [ ] Link en el ingreso al panel que mande un mail para crear una contraseña nueva: dura 1 hora y sirve una sola vez.
-- [ ] Que no le llegue a una cuenta desactivada, y que al cambiar la contraseña se cierren sus sesiones abiertas.
 - [ ] Revisar que cada cuenta del panel tenga un correo real.
-
-Mientras tanto: el superadmin cambia la de los empleados en Cuentas, y la suya se cambia por consola con `php bin/crear-admin.php "Nombre" correo`.
 
 ## Álbumes, portarretratos y tazas
 
