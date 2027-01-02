@@ -2,6 +2,10 @@
 
 Tienda de revelado de fotos con panel de administración. HTML, CSS, JavaScript, PHP y MySQL, sin framework ni compilación.
 
+- [Manual técnico](docs/manual-tecnico.md): cómo está hecho el proyecto. Leerlo antes de cambiar algo.
+- [Manual del panel](docs/manual-de-usuario.pdf): para el dueño del local. Se rehace con `node docs/manual-de-usuario/generar.js`.
+- [Entrega 1.0.0](docs/entrega-1.0.0.pdf): qué se entregó y qué falta para abrir, para firmar.
+
 ## Arrancar en local
 
 Hace falta PHP 8.1 o más nuevo (con `pdo_mysql`, `gd`, `mbstring`, `zip`, `exif` y `fileinfo`) y MySQL 8.
@@ -14,6 +18,8 @@ php bin/crear-admin.php "Tu nombre" tu@correo.com  # muestra la contraseña una 
 cd public
 PHP_CLI_SERVER_WORKERS=4 php -d upload_max_filesize=40M -d post_max_size=45M -S 127.0.0.1:8090 index.php
 ```
+
+En Windows, sin `index.php` al final: si no, la página sale sin estilos.
 
 - Tienda: http://127.0.0.1:8090
 - Panel: http://127.0.0.1:8090/admin
@@ -43,6 +49,7 @@ En local los mails no salen: quedan en `storage/logs/mails.log`.
 | `database/` | Tablas y datos de ejemplo |
 | `storage/` | Fotos de los clientes y registros. Privada |
 | `lib/` | PHPMailer |
+| `docs/` | Los manuales y el documento de entrega. Privada |
 
 Para sumar un texto editable alcanza con agregarlo en `config/settings.php` y usarlo en la vista con `setting('clave')`.
 

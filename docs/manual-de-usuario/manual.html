@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<!-- Texto del manual de usuario. Después de cambiarlo: node docs/manual-de-usuario/generar.js -->
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Manual del panel de Foto Express Ushuaia</title>
+<link rel="stylesheet" href="../../public/assets/icons/regular/style.css">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<section class="portada">
+  <img class="foto" src="../../public/assets/img/fotos/puerto.jpg" alt="">
+  <div>
+    <h1>Manual del panel</h1>
+    <p>Qué es cada sección, qué podés cambiar en cada una y cómo llevar un pedido desde que entra hasta que lo retiran.</p>
+    <small><b>Foto Express Ushuaia</b><br>Enero de 2027. Preparado por Austral Solutions.</small>
+  </div>
+</section>
+
+<section>
+  <h1>Índice</h1>
+  <nav class="indice" id="indice"></nav>
+</section>
+
+<!-- ======================================================= -->
+<section class="capitulo">
+  <h1 id="empezar">Para empezar</h1>
+  <p class="para">El panel es la parte privada de la web. Desde ahí atendés los pedidos, cambiás precios y textos, y ves cuánto vendiste. Tus clientes no lo ven.</p>
+
+  <div class="seccion">
+    <h2 id="ingresar">Entrar al panel</h2>
+    <div class="media">
+      <div>
+        <ol>
+          <li>Abrí la dirección de tu web y agregale <b>/admin</b> al final.</li>
+          <li>Escribí tu correo y tu contraseña.</li>
+          <li>Tocá <b>Ingresar</b>.</li>
+        </ol>
+        <p>Mientras terminamos el hosting, la dirección es <b>australsolutions.com.ar/<wbr>foto-express-ushuaia/admin</b>. Cuando la web pase a tu dominio te avisamos la nueva.</p>
+        <h3>Si te olvidaste la contraseña</h3>
+        <p>Tocá <b>¿Olvidaste tu contraseña?</b> y escribí tu correo. Te llega un enlace para crear otra. Dura una hora y sirve una sola vez. Si no lo ves, mirá en correo no deseado.</p>
+      </div>
+      <figure><img src="capturas/ingreso.jpg" alt="Pantalla de ingreso al panel"></figure>
+    </div>
+    <div class="aviso"><p>Después de 8 intentos fallidos seguidos, el ingreso se bloquea unos 15 minutos. Es una protección: esperá y probá de nuevo.</p></div>
+  </div>
+
+  <div class="seccion nueva">
+    <h2 id="pantalla">Cómo está armada la pantalla</h2>
+    <figure><img src="capturas/panel.jpg" alt="El panel, con el menú a la izquierda y los pedidos a la derecha"><figcaption>Los pedidos, clientes, precios y datos de todas las imágenes de este manual son de ejemplo.</figcaption></figure>
+    <ul>
+      <li><b>Menú, a la izquierda.</b> Son las secciones del panel. La que estás viendo queda en celeste.</li>
+      <li><b>Número junto a Pedidos.</b> Cuántos esperan el pago o están en producción: lo que tenés para hacer.</li>
+      <li><b>Número junto a Consultas.</b> Cuántas te falta leer.</li>
+      <li><b>Ver la web, arriba a la derecha.</b> Abre la tienda en otra pestaña, como la ve un cliente.</li>
+      <li><b>Tu nombre, abajo del menú.</b> Al tocarlo aparece <b>Cambiar contraseña</b>. El ícono de al lado, <i class="ph ph-sign-out"></i>, es para salir.</li>
+    </ul>
+  </div>
+
+  <div class="seccion">
+    <h2 id="guardar">Guardar los cambios</h2>
+    <p>Los formularios se guardan con el botón celeste de abajo, y el cambio se ve en la web en el momento. Si salís sin tocarlo, se pierde.</p>
+    <p>Los interruptores <i class="ph ph-toggle-right"></i> son distintos: se guardan solos apenas los tocás.</p>
+    <p>Si algo quedó mal escrito, arriba aparece un aviso en rojo y no se guarda nada hasta que lo corrijas. Lo que no tiene vuelta atrás siempre pregunta antes.</p>
+  </div>
+
+  <div class="seccion nueva">
+    <h2 id="celular">Usarlo desde el celular</h2>
+    <div class="media">
+      <div>
+        <p>El panel funciona igual en el celular. El menú queda guardado en el botón <i class="ph ph-list"></i> de arriba a la izquierda.</p>
+        <p>Para descargar las fotos y mandarlas a imprimir te conviene la computadora.</p>
+        <h3>Qué sección usar para cada cosa</h3>
+        <table>
+          <tbody>
+            <tr><td>Un cliente ya pagó</td><td>Pedidos</td></tr>
+            <tr><td>Ver cuánto vendí</td><td>Ventas</td></tr>
+            <tr><td>Cambiar un precio</td><td>Productos</td></tr>
+            <tr><td>Hacer una promoción</td><td>Descuentos o Cupones</td></tr>
+            <tr><td>Cerrar por vacaciones</td><td>Condiciones de venta</td></tr>
+            <tr><td>Cambiar el horario</td><td>Datos del local</td></tr>
+            <tr><td>Cambiar el alias</td><td>Métodos de pago</td></tr>
+            <tr><td>Cambiar la foto de portada</td><td>Página de inicio</td></tr>
+            <tr><td>Darle acceso a un empleado</td><td>Cuentas</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <figure><img src="capturas/celular.jpg" alt="El panel en un celular"></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<section class="capitulo">
+  <h1 id="recorrido">El recorrido de un pedido</h1>
+  <p class="para">Cada pedido pasa por cuatro estados. Vos lo hacés avanzar con el botón celeste, y en cada paso el cliente recibe un correo.</p>
+  <ol class="camino">
+    <li><i class="ph ph-hourglass-medium"></i><b>Esperando el pago</b>El pedido entró. Todavía no lo imprimas.</li>
+    <li><i class="ph ph-printer"></i><b>En producción</b>Ya está pago. Descargás las fotos e imprimís.</li>
+    <li><i class="ph ph-storefront"></i><b>Listo para retirar</b>El cliente ya sabe que puede pasar a buscarlo.</li>
+    <li><i class="ph ph-check-circle"></i><b>Entregado</b>Lo retiró. El pedido queda cerrado.</li>
+  </ol>
+
+  <h3>Paso a paso</h3>
+  <ol>
+    <li><b>Entra el pedido.</b> Te llega un correo y aparece en <b>Pedidos</b>. Si el cliente eligió Mercado Pago, el correo te llega recién cuando paga.</li>
+    <li><b>Confirmás el pago.</b> Con transferencia, fijate primero en tu cuenta que la plata haya entrado. Con pago en el local, cuando te lo abona. En los dos casos tocás <b>Confirmar que llegó el pago</b>. Los de Mercado Pago se confirman solos.</li>
+    <li><b>Descargás e imprimís.</b> Con <b>Descargar todas</b> bajás las fotos, ordenadas por tamaño y papel y con la cantidad de copias en el nombre de cada una.</li>
+    <li><b>Avisás que está listo.</b> Tocás <b>Marcar como listo para retirar</b>.</li>
+    <li><b>Borrás las fotos.</b> Cuando revisaste que las copias salieron bien, tocás <b>Ya imprimí, borrar las fotos</b>. Así no llenás el espacio del hosting.</li>
+    <li><b>Lo entregás.</b> Cuando lo retiran, tocás <b>Marcar como entregado</b>.</li>
+  </ol>
+  <div class="ojo"><p><b>Nunca imprimas un pedido que dice «Esperando el pago».</b> Solo los que están en producción están cobrados.</p></div>
+
+  <h3>Otros dos estados</h3>
+  <table><tbody>
+    <tr><td>En camino</td><td>Reemplaza a «Listo para retirar» cuando el pedido va por envío. Mientras solo haya retiro en el local, no lo vas a usar.</td></tr>
+    <tr><td>Cancelado</td><td>El pedido no sigue. Sus fotos se borran y no cuenta como venta.</td></tr>
+  </tbody></table>
+
+  <h3>Si nadie paga</h3>
+  <table><tbody>
+    <tr><td>Mercado Pago</td><td>Al sexto día el cliente recibe un aviso, y al día siguiente el pedido se cancela solo.</td></tr>
+    <tr><td>Transferencia o pago en el local</td><td>No se cancela nunca solo, porque puede que te hayan pagado y falte marcarlo. A los 7 días te llega un correo para que lo revises.</td></tr>
+  </tbody></table>
+  <div class="aviso"><p>Esta revisión se hace una vez por día, cuando alguien entra al panel. Por eso conviene abrir <b>Pedidos</b> todos los días.</p></div>
+</section>
+
+<!-- ======================================================= -->
+<section class="capitulo">
+  <h1 id="dia">Secciones del día a día</h1>
+
+  <div class="seccion">
+    <h2 id="pedidos"><i class="ph ph-package"></i>Pedidos</h2>
+    <p class="ruta">Es lo primero que ves al entrar.</p>
+    <p>La lista de todo lo que te compraron por la web, del más nuevo al más viejo. Tocá el número de un pedido para abrirlo.</p>
+    <figure><img src="capturas/pedidos.jpg" alt="Lista de pedidos" style="width:146mm"></figure>
+    <table>
+      <thead><tr><th>Qué hay</th><th>Para qué sirve</th></tr></thead>
+      <tbody>
+        <tr><td>Pestañas de estado</td><td>Muestran solo los pedidos de un estado. <b>Abiertos</b> junta los que todavía no se entregaron ni se cancelaron.</td></tr>
+        <tr><td>Buscador</td><td>Encuentra un pedido por número, nombre, teléfono, correo o DNI. Busca en todos, también en los entregados.</td></tr>
+        <tr><td>Exportar a Excel o a PDF</td><td>Baja la lista que estás viendo, con la pestaña o la búsqueda elegida. Incluye todas las páginas.</td></tr>
+        <tr><td>Las fotos guardadas ocupan</td><td>Cuánto espacio usan las fotos de los clientes. Baja cuando las borrás de los pedidos ya impresos.</td></tr>
+        <tr><td>Hay pagos para revisar</td><td>Aviso rojo que solo aparece si Mercado Pago informó algo raro. Ver <a href="#mp-revisar">Pagos para revisar</a>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="seccion nueva">
+    <h2 id="pedido">Un pedido por dentro</h2>
+    <p class="ruta">Pedidos, y tocar el número.</p>
+    <div class="media" style="grid-template-columns: 1fr 88mm">
+      <div>
+        <p><b>Botón celeste.</b> Lleva el pedido al paso que sigue. Siempre pide confirmación, porque le manda un correo al cliente.</p>
+        <p><b>Avisar por WhatsApp.</b> Abre el chat del cliente con un mensaje ya escrito, según el estado del pedido. Lo podés cambiar antes de mandarlo.</p>
+        <p><b>Productos y fotos.</b> Qué compró, en qué papel, con o sin borde, y cuántas copias van de cada foto. Tocá una foto para bajar solo esa.</p>
+        <p><b>Cliente, Entrega y Pago.</b> Sus datos, cómo lo recibe y el detalle de lo que pagó. También queda quién confirmó el pago y cuándo.</p>
+        <p><b>Nota interna.</b> Un recordatorio para vos o tu equipo. El cliente no la ve.</p>
+      </div>
+      <figure><img src="capturas/pedido.jpg" alt="Un pedido abierto, en producción"></figure>
+    </div>
+    <div class="ojo"><p><b>Al tocar «Ya imprimí, borrar las fotos» no se pueden recuperar.</b> Hacelo cuando ya tengas las copias bien en la mano. Entregar el pedido no las borra: eso lo decidís vos.</p></div>
+  </div>
+
+  <div class="seccion nueva">
+    <h3 id="error" style="margin-top:0">Si marcaste un paso por error</h3>
+    <p>Abrí el pedido, tocá <b>¿Lo marcaste por error?</b> y después <b>Volver al paso anterior</b>. El pedido retrocede un estado y el cambio queda anotado en la nota interna. Si dejás marcada la casilla, el cliente recibe un correo con la corrección.</p>
+    <figure><img src="capturas/pedido-volver.jpg" alt="La opción para volver al paso anterior"></figure>
+    <p>No se puede deshacer un pago que confirmó Mercado Pago, ni volver atrás un pedido cancelado.</p>
+
+    <h3 id="cancelar">Cancelar un pedido</h3>
+    <p>Tocá <b>Cancelar pedido</b>. Se borran sus fotos y no se puede reabrir.</p>
+    <ul>
+      <li>El cliente <b>no</b> recibe un correo cuando cancelás vos. Avisale con <b>Avisar por WhatsApp</b>.</li>
+      <li>Si ya había pagado, la plata no vuelve sola: la tenés que devolver aparte.</li>
+    </ul>
+
+    <h3 id="taza">Pedidos de tazas</h3>
+    <p>Si el cliente armó el diseño en la web, en el pedido vas a ver dos imágenes: el <b>diseño listo para imprimir</b> y la <b>foto original</b>. Si prefirió que lo armes vos, llega solo la foto, y dice «diseño a cargo del local». La frase figura en el detalle.</p>
+
+    <h3 id="comprobante">Comprobante de Mercado Pago</h3>
+    <p>En los pedidos cobrados por Mercado Pago aparece un comprobante con el medio, las cuotas y el número de operación. Con <b>Imprimir o guardar PDF</b> lo imprimís o lo bajás. Es una constancia, no una factura.</p>
+
+    <h3 id="mp-revisar">Pagos para revisar</h3>
+    <p>A veces entra un pago que la web no puede resolver sola: el pedido ya estaba cancelado, pagaron dos veces, el importe no coincide, se devolvió plata o el cliente desconoció el cobro. En esos casos te llega un correo y el pedido muestra un aviso en rojo que dice qué hacer. Las devoluciones y los reclamos se hacen desde tu cuenta de Mercado Pago. Cuando termines, tocá <b>Ya lo resolví</b>.</p>
+  </div>
+
+  <div class="seccion nueva">
+    <h2 id="ventas"><i class="ph ph-chart-bar"></i>Ventas</h2>
+    <p>Cuánto vendiste en un período. Cuenta los pedidos <b>cobrados</b>, según el día en que se cobraron, y deja afuera los cancelados. Un pedido que nadie pagó todavía no figura.</p>
+    <div class="media" style="grid-template-columns: 1fr 92mm">
+      <div>
+        <p><b>Período.</b> Elegí una pestaña, o poné dos fechas y tocá <b>Ver fechas</b>.</p>
+        <p><b>Total vendido.</b> La suma de los pedidos cobrados.</p>
+        <p><b>Ventas.</b> Cuántos pedidos fueron.</p>
+        <p><b>Promedio por venta.</b> El total dividido por la cantidad de ventas.</p>
+        <p><b>Falta cobrar hoy.</b> Lo que suman los pedidos abiertos sin pagar. No depende del período.</p>
+      </div>
+      <figure><img src="capturas/ventas.jpg" alt="Informe de ventas de un mes"></figure>
+    </div>
+    <p>Más abajo están los productos más vendidos, cuánto entró por cada forma de pago y el detalle, pedido por pedido.</p>
+    <div class="aviso"><p>Solo aparece lo que se vende por la web. Lo que cobrás en el mostrador sin pasar por un pedido no está acá.</p></div>
+  </div>
+
+  <div class="seccion nueva">
+    <h2 id="consultas"><i class="ph ph-chat-text"></i>Consultas</h2>
+    <p>Los mensajes que te mandan desde la página <b>Contacto</b>. También te llegan por correo.</p>
+    <figure><img src="capturas/consultas.jpg" alt="Consultas recibidas"></figure>
+    <ul>
+      <li>Para responder, tocá el correo o el teléfono de la persona. La respuesta sale de tu correo, no del panel.</li>
+      <li><b>Marcar como leída</b> la baja del contador del menú. Hacelo cuando ya la respondiste, así no se te pasa ninguna.</li>
+      <li><b>Borrar</b> la elimina para siempre.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<section class="capitulo">
+  <h1 id="catalogo">Productos y categorías</h1>
+
+  <div class="seccion">
+    <h2 id="productos"><i class="ph ph-images"></i>Productos</h2>
+    <p>Todo lo que se vende en la web, con su precio. Las pestañas separan por categoría.</p>
+    <figure><img src="capturas/productos.jpg" alt="Lista de productos" style="width:146mm"></figure>
+    <h3>Cambiar un precio</h3>
+    <ol>
+      <li>Tocá el nombre del producto.</li>
+      <li>Escribí el precio nuevo, sin puntos ni centavos. Por ejemplo, 2500.</li>
+      <li>Tocá <b>Guardar</b>, al final.</li>
+    </ol>
+    <p>Los pedidos que ya entraron mantienen el precio con el que se hicieron.</p>
+    <h3>Ocultar o borrar</h3>
+    <p>Si algo se quedó sin stock, tocá <b>Ocultar</b>: deja de verse en la tienda y lo volvés a mostrar cuando quieras. <b>Borrar producto</b> es definitivo. Los pedidos viejos conservan su detalle en los dos casos.</p>
+    <h3>Agregar uno nuevo</h3>
+    <p>Arriba hay dos botones, porque hay dos tipos de producto:</p>
+    <ul>
+      <li><b>Tamaño de copia:</b> una medida de foto impresa. El cliente sube sus fotos y elige papel y borde.</li>
+      <li><b>Producto:</b> todo lo demás, como tazas, álbumes o portarretratos.</li>
+    </ul>
+  </div>
+
+  <div class="seccion nueva">
+    <h3 style="margin-top:0" id="producto-tamano">Datos de un tamaño de copia</h3>
+    <figure><img src="capturas/producto-tamano.jpg" alt="Formulario de un tamaño de copia" style="width:120mm"></figure>
+    <table><tbody>
+      <tr><td>Precio por copia</td><td>Siempre el de una sola copia, aunque se venda de a varias.</td></tr>
+      <tr><td>Listo en (horas)</td><td>Cuánto tarda. Con 0 no se muestra.</td></tr>
+      <tr><td>Orden</td><td>En qué lugar aparece. Los números más bajos van primero.</td></tr>
+      <tr><td>Ancho y Alto</td><td>La medida del papel. También se usan para avisarle al cliente si su foto es chica para ese tamaño.</td></tr>
+      <tr><td>Ancho y Alto de la imagen</td><td>Solo para fotos con marco blanco, como las tipo Polaroid. En las demás va 0.</td></tr>
+      <tr><td>Se vende de a</td><td>Con 1 se piden sueltas. Con 2, el cliente tiene que pedir 2, 4, 6 y así.</td></tr>
+      <tr><td>Mostrar en la tienda</td><td>Sin marcar, queda oculto.</td></tr>
+      <tr><td>Tiene descuento por cantidad</td><td>Marcado, usa los porcentajes de la sección <a href="#descuentos">Descuentos</a>.</td></tr>
+      <tr><td>No cuenta para la compra mínima</td><td>Se cobra aparte, sin mínimo. Así están las fotos carnet.</td></tr>
+      <tr><td>Solo en papel lustre</td><td>El cliente no puede elegir brillo.</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="seccion nueva">
+    <h3 style="margin-top:0" id="producto-otro">Datos de los demás productos</h3>
+    <div class="media" style="grid-template-columns: 1fr 74mm">
+      <table style="margin-top:0"><tbody>
+        <tr><td style="width:30mm">¿Lleva fotos?</td><td>Si el cliente tiene que subir alguna, y cuántas por unidad.</td></tr>
+        <tr><td>Texto que escribe el cliente</td><td>El nombre del dato que se le pide, por ejemplo «Frase». Vacío, no se le pide nada.</td></tr>
+        <tr><td>Opciones para elegir</td><td>Colores o modelos. En <b>Qué se elige</b> va el nombre del grupo, como «Color», y abajo cada opción. Poné un precio solo si esa opción cuesta distinto.</td></tr>
+        <tr><td>Descripción</td><td>La primera línea aparece arriba, junto al precio.</td></tr>
+        <tr><td>Ficha</td><td>Un dato por línea, como «Medida: 10 × 15 cm».</td></tr>
+        <tr><td>Imágenes</td><td>JPG, PNG o WebP. Conviene que sean cuadradas. La primera es la que se ve en los listados. Para sacar una, marcá <b>Quitar</b> y guardá.</td></tr>
+      </tbody></table>
+      <figure><img src="capturas/producto.jpg" alt="Formulario de la taza personalizada"></figure>
+    </div>
+    <div class="aviso"><p>Los modelos para diseñar tazas en la web (Corazón, Polaroid y los demás) no se cambian desde el panel. Si querés sumar o sacar alguno, pedínoslo.</p></div>
+  </div>
+
+  <div class="seccion">
+    <h2 id="categorias"><i class="ph ph-folders"></i>Categorías</h2>
+    <p>Los grupos en los que se ordenan los productos en el menú de la tienda. De cada una cambiás el nombre, la descripción y el orden.</p>
+    <figure><img src="capturas/categorias.jpg" alt="Lista de categorías" style="width:118mm"></figure>
+    <ul>
+      <li>Una categoría sin productos a la venta no aparece en la tienda.</li>
+      <li>Para borrar una, primero mové o borrá sus productos.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<section class="capitulo">
+  <h1 id="promos">Promociones y envíos</h1>
+
+  <div class="seccion">
+    <h2 id="descuentos"><i class="ph ph-percent"></i>Descuentos</h2>
+    <p>Rebajas que se aplican <b>solas</b> cuando piden muchas copias. Cada renglón dice desde cuántas copias y qué porcentaje. Podés cargar varios, por ejemplo 10% desde 50 y 20% desde 100: se usa el más alto que corresponda.</p>
+    <figure><img src="capturas/descuentos.jpg" alt="Descuentos por cantidad" style="width:135mm"></figure>
+    <ul>
+      <li>Se cuentan juntas las copias del <b>mismo tamaño y papel</b>. 6 copias de 10×15 y 6 de 13×18 no suman 12.</li>
+      <li>Solo vale en los productos que tienen marcado <b>Tiene descuento por cantidad</b>.</li>
+    </ul>
+  </div>
+
+  <div class="seccion">
+    <h2 id="cupones"><i class="ph ph-ticket"></i>Cupones</h2>
+    <p>Códigos que el cliente <b>escribe</b> en el carrito para tener un descuento. Sirven para una promoción en redes o para un cliente en particular.</p>
+    <figure><img src="capturas/cupones.jpg" alt="Cupones" style="width:135mm"></figure>
+    <table><tbody>
+      <tr><td>Código</td><td>Una palabra sin espacios, como VERANO15.</td></tr>
+      <tr><td>Descuento (%)</td><td>Se calcula sobre los productos, después del descuento por cantidad. Se pueden usar los dos a la vez.</td></tr>
+      <tr><td>Vence el</td><td>Último día en que sirve. Vacío, no vence nunca.</td></tr>
+      <tr><td>Activo</td><td>Sin marcar, el código deja de funcionar y te queda guardado para otra vez.</td></tr>
+    </tbody></table>
+    <div class="aviso"><p>Un cupón activo lo puede usar cualquiera que sepa el código, todas las veces que quiera. Si es para una sola persona, desactivalo cuando lo haya usado.</p></div>
+  </div>
+
+  <div class="seccion nueva">
+    <h2 id="zonas"><i class="ph ph-truck"></i>Zonas de envío</h2>
+    <p>A dónde enviás y cuánto cobrás, según el código postal. <b>Hoy no hay ninguna activa</b>, así que la web ofrece solo retiro en el local y no menciona envíos.</p>
+    <figure><img src="capturas/envios.jpg" alt="Zonas de envío"></figure>
+    <p>Cuando quieras empezar a enviar:</p>
+    <ol>
+      <li>Abrí una zona, o creá otra con <b>Nueva zona</b>.</li>
+      <li>Poné el precio y los códigos postales que abarca. Si es uno solo, repetilo en los dos lugares.</li>
+      <li>En <b>Detalle</b> podés aclarar cuánto tarda.</li>
+      <li>Marcá <b>Activa</b> y guardá.</li>
+    </ol>
+    <div class="ojo"><p><b>Revisá el precio antes de activar una zona.</b> Tolhuin y Río Grande están cargadas en $ 0: si las activás así, el envío sale gratis.</p></div>
+    <p>El pago en la sucursal solo se ofrece a quienes retiran. Quien pide un envío tiene que pagar por Mercado Pago o transferencia.</p>
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<section class="capitulo">
+  <h1 id="contenido">Contenido de la web</h1>
+
+  <div class="seccion">
+    <h2 id="local"><i class="ph ph-storefront"></i>Datos del local</h2>
+    <p>Los datos de tu negocio. Se usan en toda la web y en los correos: los cambiás acá una sola vez.</p>
+    <figure><img src="capturas/local.jpg" alt="Datos del local" style="width:96mm"></figure>
+    <table>
+      <tbody>
+        <tr><td>Nombre, Logo e Iniciales</td><td>Aparecen arriba de la web. Las iniciales se ven solo si no hay logo.</td></tr>
+        <tr><td>Color principal</td><td>El de los botones y detalles de la web. El panel también lo usa.</td></tr>
+        <tr><td>Dirección, Ciudad y Horario</td><td>Se muestran en la web y en los correos de retiro. Si cambiás el horario, cambialo acá.</td></tr>
+        <tr><td>Enlace de Google Maps</td><td>A dónde lleva el botón del mapa.</td></tr>
+        <tr><td>Mail para consultas</td><td>El correo que <b>ven los clientes</b>. Vacío, no aparece.</td></tr>
+        <tr><td>Mail para avisos</td><td>A dónde <b>te llegan a vos</b> los pedidos y las consultas. No se muestra. Si queda vacío, no te llega ningún aviso.</td></tr>
+        <tr><td>WhatsApp</td><td>Solo números, con 549 adelante: 5492901403484.</td></tr>
+        <tr><td>Instagram y Facebook</td><td>La dirección completa de tu página. Vacío, no aparece.</td></tr>
+        <tr><td>Frase del local, Razón social y CUIT</td><td>Van al pie de la web.</td></tr>
+        <tr><td>Aviso arriba de la web</td><td>Una franja fina en todas las páginas, para algo importante: un feriado, una promoción. Vacío, no se muestra.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="seccion nueva">
+    <h2 id="condiciones"><i class="ph ph-shopping-bag"></i>Condiciones de venta</h2>
+    <p>Las reglas para comprar. Tocá el título de cada una para ver sus datos.</p>
+    <figure><img src="capturas/condiciones.jpg" alt="Condiciones de venta, con el aviso de pausa abierto" style="width:125mm"></figure>
+    <table><tbody>
+      <tr><td>Recibir pedidos</td><td>Apagalo cuando cierres por vacaciones. La web se sigue viendo, pero nadie puede comprar, y al entrar aparece el aviso que escribas acá. Conviene decir cuándo volvés. Los pedidos que ya tenías siguen igual.</td></tr>
+      <tr><td>Compra mínima</td><td>Si los productos suman menos que este importe, la web cobra el mínimo. El cliente lo ve como «Ajuste a compra mínima». No cuenta el envío ni el recargo por urgente. Con 0 no hay mínimo.</td></tr>
+      <tr><td>Retiro urgente</td><td>Le ofrece al cliente tenerlo antes, pagando un recargo una vez por pedido. Cargá el importe y el tiempo antes de encenderlo. Los pedidos urgentes llevan una etiqueta en la lista.</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="seccion nueva">
+    <h2 id="pagos"><i class="ph ph-wallet"></i>Métodos de pago</h2>
+    <p>Las formas de pago que ve el cliente al confirmar la compra. Cada una tiene su interruptor. Si apagás todas, nadie puede terminar una compra.</p>
+    <figure><img src="capturas/pagos.jpg" alt="Métodos de pago, con el detalle de Mercado Pago abierto" style="width:140mm"></figure>
+    <h3 id="conectar">Mercado Pago</h3>
+    <p>El cliente paga con tarjeta o con dinero en cuenta, y la plata entra directo a <b>tu</b> cuenta. El pedido pasa a producción solo. Mercado Pago descuenta su comisión.</p>
+    <p>Para usarlo hay que conectar tu cuenta una vez:</p>
+    <ol>
+      <li>Tocá <b>Mercado Pago</b> para abrir el detalle y después <b>Conectar cuenta</b>.</li>
+      <li>Ingresá con la cuenta del local en la página de Mercado Pago y aceptá el permiso. La web no ve tu contraseña.</li>
+      <li>Volvés al panel y ya figura la cuenta conectada.</li>
+    </ol>
+    <p>El permiso se renueva solo. Si alguna vez dice <b>Hay que conectar la cuenta de nuevo</b>, repetí estos pasos.</p>
+    <div class="aviso"><p>Si dice <b>en modo de prueba</b>, no se cobra de verdad. Lo usamos nosotros para probar. Antes de abrir la tienda lo cambiamos y te avisamos para que conectes tu cuenta.</p></div>
+    <h3>Transferencia</h3>
+    <p>Cargá el alias, el CBU o CVU, el banco y el titular. El cliente ve esos datos al terminar la compra.</p>
+    <div class="ojo"><p><b>Revisá el alias y el CBU dos veces antes de guardar.</b> Si hay un error, los clientes le transfieren a otra persona.</p></div>
+    <h3>Pago en sucursal</h3>
+    <p>El cliente paga en el local, en efectivo o con tarjeta. El pedido espera el pago hasta que lo confirmes.</p>
+  </div>
+
+  <div class="seccion nueva">
+    <h2 id="inicio"><i class="ph ph-house"></i>Página de inicio</h2>
+    <p>Los textos y las fotos de la primera página de la web.</p>
+    <div class="media" style="grid-template-columns: 1fr 84mm">
+      <div>
+        <p><b>Portada.</b> El título grande, el texto de abajo y las tres fotos. Las fotos 1 y 2 tienen que ser verticales. La 3 se ve con marco de Polaroid.</p>
+        <p><b>Datos destacados.</b> Las dos frases cortas que van con la portada.</p>
+        <p><b>Calidad.</b> La parte que cuenta cómo ajustás cada foto. La imagen tiene que ser horizontal: se muestra antes y después del ajuste.</p>
+        <p>En el título, lo que pongas entre *asteriscos* sale resaltado. Donde dice «uno por línea», apretá Enter para separar cada punto.</p>
+      </div>
+      <figure><img src="capturas/inicio.jpg" alt="Formulario de la página de inicio"></figure>
+    </div>
+  </div>
+
+  <div class="seccion">
+    <h2 id="pagina-envios"><i class="ph ph-truck"></i>Página de envíos y retiro</h2>
+    <p>Los textos de la página <b>Retiro</b>. No confundir con <a href="#zonas">Zonas de envío</a>, donde van los precios.</p>
+    <table><tbody>
+      <tr><td>Encabezado</td><td>Título, texto y foto de arriba.</td></tr>
+      <tr><td>Tiempos y otras zonas</td><td>Cuándo están listas las fotos. El resumen también se ve al elegir el tamaño. En el detalle va un renglón por cada caso, como «1 hora: Más de 50 fotos».</td></tr>
+      <tr><td>Si algo no salió bien</td><td>Cómo tiene que hacer el cliente un reclamo, un paso por línea.</td></tr>
+    </tbody></table>
+  </div>
+
+  <div class="seccion nueva">
+    <h2 id="preguntas"><i class="ph ph-question"></i>Preguntas frecuentes</h2>
+    <p>Las preguntas y respuestas de la página <b>Ayuda</b>, ordenadas por tema. Las que marques con <b>Mostrar en el inicio</b> aparecen además en la primera página.</p>
+    <figure><img src="capturas/preguntas.jpg" alt="Preguntas frecuentes" style="width:135mm"></figure>
+    <p>En las respuestas podés usar estos códigos entre llaves. La web los cambia por el dato actual, así no quedan textos viejos cuando modificás un precio o un horario:</p>
+    <table><tbody>
+      <tr><td>{compra_minima}</td><td>El importe de la compra mínima.</td></tr>
+      <tr><td>{descuentos}</td><td>Los descuentos por cantidad, como «15% desde 10».</td></tr>
+      <tr><td>{urgente_precio}</td><td>El recargo del retiro urgente.</td></tr>
+      <tr><td>{urgente_tiempo}</td><td>En cuánto está un urgente.</td></tr>
+      <tr><td>{direccion}</td><td>La dirección y la ciudad del local.</td></tr>
+      <tr><td>{horario}</td><td>El horario, como «de lunes a sábado de 10 a 19 hs».</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<section class="capitulo">
+  <h1 id="equipo">Cuentas y accesos</h1>
+
+  <div class="seccion">
+    <h2 id="cuentas"><i class="ph ph-users-three"></i>Cuentas</h2>
+    <p class="ruta">Solo la ve el superadmin.</p>
+    <p>Quiénes pueden entrar al panel. Hay dos roles:</p>
+    <ul>
+      <li><b>Superadmin:</b> sos vos. Ves y cambiás todo.</li>
+      <li><b>Admin:</b> un empleado. Entra solo a lo que vos le marques, y en su menú no aparece lo demás.</li>
+    </ul>
+    <figure><img src="capturas/cuentas.jpg" alt="Lista de cuentas"></figure>
+    <h3>Crear una cuenta</h3>
+    <ol>
+      <li>Tocá <b>Nueva cuenta</b>.</li>
+      <li>Escribí el nombre, el correo y una contraseña de 10 caracteres o más. El correo tiene que ser real, porque ahí le llega el enlace si la olvida.</li>
+      <li>Marcá a qué le das acceso y tocá <b>Crear cuenta</b>.</li>
+      <li>Pasale el correo y la contraseña. Después la puede cambiar.</li>
+    </ol>
+    <p>Cuando alguien deja de trabajar con vos, tocá <b>Desactivar</b>: pierde el acceso en el momento. Las cuentas no se borran, para que quede registrado quién confirmó cada pago.</p>
+  </div>
+
+  <div class="seccion nueva">
+    <h3 style="margin-top:0" id="accesos">Qué permite cada acceso</h3>
+    <p>Los que tienen ✓ vienen marcados en una cuenta nueva.</p>
+    <table>
+      <thead><tr><th>Acceso</th><th>Qué puede hacer</th></tr></thead>
+      <tbody>
+        <tr><td>Pedidos ✓</td><td>Ver y exportar los pedidos, descargar las fotos, avanzar el estado y dejar notas.</td></tr>
+        <tr><td>Confirmar que llegó el pago ✓</td><td>Pasar un pedido a producción, o deshacerlo.</td></tr>
+        <tr><td>Borrar las fotos ya impresas ✓</td><td>Usar el botón «Ya imprimí».</td></tr>
+        <tr><td>Cancelar pedidos</td><td>También borra las fotos del pedido.</td></tr>
+        <tr><td>Consultas ✓</td><td>Leerlas y marcarlas como leídas.</td></tr>
+        <tr><td>Borrar consultas</td><td>Eliminarlas para siempre.</td></tr>
+        <tr><td>Productos y categorías&nbsp;✓</td><td>Ver la lista con los precios, sin cambiarlos.</td></tr>
+        <tr><td>Crear, cambiar y borrar</td><td>Modificar productos, categorías y precios.</td></tr>
+        <tr><td>Ventas</td><td>Ver cuánto se vendió.</td></tr>
+        <tr><td>Descuentos y cupones</td><td>Crear y cambiar promociones.</td></tr>
+        <tr><td>Zonas de envío</td><td>Cambiar las zonas y sus precios.</td></tr>
+        <tr><td>Datos del local</td><td>Nombre, logo, contacto y redes sociales.</td></tr>
+        <tr><td>Condiciones de venta</td><td>Pausar los pedidos, compra mínima y retiro urgente.</td></tr>
+        <tr><td>Métodos de pago</td><td>Incluye cambiar el alias y el CBU donde cobrás. Dalo solo a alguien de mucha confianza.</td></tr>
+        <tr><td>Páginas de la web</td><td>Inicio, envíos y retiro, y preguntas frecuentes.</td></tr>
+      </tbody>
+    </table>
+    <p>Crear cuentas y conectar Mercado Pago lo podés hacer solamente vos.</p>
+  </div>
+
+  <div class="seccion">
+    <h2 id="clave"><i class="ph ph-key"></i>Cambiar contraseña</h2>
+    <p class="ruta">Tocar tu nombre, abajo del menú.</p>
+    <p>Escribí la contraseña actual y dos veces la nueva, de 10 caracteres o más. Si tenías el panel abierto en otro equipo, ahí se cierra. No compartas tu contraseña: si alguien te ayuda, creale su propia cuenta.</p>
+  </div>
+</section>
+
+<!-- ======================================================= -->
+<section class="capitulo">
+  <h1 id="correos">Los correos que salen solos</h1>
+  <p class="para">La web manda estos correos sin que tengas que escribir nada.</p>
+  <h3>Al cliente</h3>
+  <table>
+    <thead><tr><th>Cuándo</th><th>Qué le dice</th></tr></thead>
+    <tbody>
+      <tr><td>Hace un pedido</td><td>Que lo recibiste, con el detalle y cómo pagarlo.</td></tr>
+      <tr><td>Se confirma el pago</td><td>Que ya lo estás imprimiendo.</td></tr>
+      <tr><td>Está listo</td><td>Que puede retirarlo, con la dirección y el horario.</td></tr>
+      <tr><td>Sale el envío</td><td>Que está en camino. Solo si hay envíos.</td></tr>
+      <tr><td>Se entrega</td><td>Gracias por la compra.</td></tr>
+      <tr><td>Volvés un paso atrás</td><td>Que el aviso anterior fue un error. Solo si dejás marcada la casilla.</td></tr>
+      <tr><td>No paga por Mercado Pago</td><td>Un aviso antes de cancelarlo y otro cuando se cancela.</td></tr>
+    </tbody>
+  </table>
+  <h3>A vos, al «Mail para avisos»</h3>
+  <table>
+    <thead><tr><th>Cuándo</th><th>Qué te dice</th></tr></thead>
+    <tbody>
+      <tr><td>Entra un pedido</td><td>Quién lo hizo y el total. Con Mercado Pago, recién cuando está pago.</td></tr>
+      <tr><td>Hay pedidos sin pagar</td><td>Cuáles llevan 7 días esperando la transferencia o el pago en el local.</td></tr>
+      <tr><td>Un pago necesita revisión</td><td>Qué pasó y qué tenés que hacer.</td></tr>
+      <tr><td>Llega una consulta</td><td>El mensaje. Si respondés ese correo, le llega a la persona.</td></tr>
+    </tbody>
+  </table>
+  <div class="aviso"><p>Si cancelás un pedido a mano, el cliente no recibe ningún correo. Avisale vos.</p></div>
+</section>
+
+<section class="capitulo">
+  <h1 id="problemas">Si algo no sale como esperabas</h1>
+  <table>
+    <thead><tr><th>Qué pasa</th><th>Qué hacer</th></tr></thead>
+    <tbody>
+      <tr><td>No me llegan los avisos de pedidos</td><td>Mirá en correo no deseado. Después revisá el «Mail para avisos», en Datos del local.</td></tr>
+      <tr><td>El cliente dice que no le llegó el correo</td><td>Pedile que mire en correo no deseado, y fijate en el pedido que el correo esté bien escrito. Podés avisarle por WhatsApp.</td></tr>
+      <tr><td>Nadie puede comprar</td><td>Mirá que «Recibir pedidos» esté encendido, en Condiciones de venta, y que haya al menos un método de pago activo.</td></tr>
+      <tr><td>Un producto no aparece en la tienda</td><td>En Productos tiene que decir «Visible». Si dice «Oculto», tocá <b>Mostrar</b>.</td></tr>
+      <tr><td>El cliente pagó con Mercado Pago y sigue «Esperando el pago»</td><td>Abrí el pedido y tocá <b>Actualizar el pago</b>. Si Mercado Pago lo está revisando, se confirma solo cuando se acredita.</td></tr>
+      <tr><td>Eligió Mercado Pago, pero me pagó en efectivo</td><td>Abrí el pedido y tocá <b>Me pagó de otra forma</b>. El enlace para pagar queda anulado.</td></tr>
+      <tr><td>Una foto salió borrosa</td><td>Puede ser chica para ese tamaño. La web le avisa al cliente cuando la sube, pero lo deja comprar igual.</td></tr>
+      <tr><td>Una foto aparece sin vista previa</td><td>Algunas fotos de iPhone (HEIC) no se pueden mostrar. El archivo está bien: descargalo.</td></tr>
+      <tr><td>«La página estuvo abierta mucho tiempo»</td><td>Recargá la página y volvé a hacerlo.</td></tr>
+      <tr><td>«Tu cuenta no tiene permiso para esto»</td><td>A esa cuenta le falta ese acceso. Lo cambia el superadmin, en Cuentas.</td></tr>
+      <tr><td>«Algo falló de nuestro lado»</td><td>Esperá unos minutos. Si sigue, escribinos.</td></tr>
+    </tbody>
+  </table>
+  <h3>Lo que no se puede deshacer</h3>
+  <ul>
+    <li>Borrar las fotos de un pedido, con «Ya imprimí» o al cancelarlo.</li>
+    <li>Cancelar un pedido.</li>
+    <li>Borrar un producto, una categoría, un cupón, un descuento, una zona, una pregunta o una consulta.</li>
+  </ul>
+  <h3>Para pedirnos ayuda</h3>
+  <p>Contanos en qué sección estabas, qué tocaste y qué decía la pantalla. Una captura y el número de pedido ayudan mucho. No nos mandes contraseñas: no las necesitamos.</p>
+</section>
+
+<section class="capitulo">
+  <h1 id="glosario">Glosario</h1>
+  <p class="para">Las palabras que aparecen en el panel y en este manual.</p>
+  <dl class="glosario" id="lista-glosario">
+    <div><dt>Acceso</dt><dd>Permiso que le das a una cuenta para usar una parte del panel.</dd></div>
+    <div><dt>Admin</dt><dd>Cuenta de un empleado, con los accesos que elige el superadmin.</dd></div>
+    <div><dt>Ajuste a compra mínima</dt><dd>Lo que la web suma cuando los productos no llegan al mínimo.</dd></div>
+    <div><dt>Alias, CBU y CVU</dt><dd>Los datos para recibir una transferencia. El CBU es de un banco y el CVU, de una billetera como Mercado Pago. Los dos tienen 22 números.</dd></div>
+    <div><dt>Borde blanco</dt><dd>Margen sin imprimir alrededor de la foto. Lo elige el cliente.</dd></div>
+    <div><dt>Brillo y lustre</dt><dd>Los dos acabados de papel que se pueden elegir.</dd></div>
+    <div><dt>Carrito</dt><dd>Lo que el cliente eligió y todavía no confirmó. No es un pedido y no lo ves en el panel.</dd></div>
+    <div><dt>Categoría</dt><dd>Grupo de productos en el menú de la tienda.</dd></div>
+    <div><dt>Comprobante</dt><dd>Constancia de un pago de Mercado Pago. No es una factura.</dd></div>
+    <div><dt>Cupón</dt><dd>Código que el cliente escribe para tener un descuento.</dd></div>
+    <div><dt>Desconocer un pago</dt><dd>Cuando el cliente le dice a su tarjeta que no hizo esa compra. Se responde desde Mercado Pago.</dd></div>
+    <div><dt>Descuento por cantidad</dt><dd>Rebaja automática por pedir muchas copias del mismo tamaño y papel.</dd></div>
+    <div><dt>Dominio</dt><dd>La dirección de tu web.</dd></div>
+    <div><dt>Estado</dt><dd>En qué paso está un pedido: esperando el pago, en producción, listo, en camino, entregado o cancelado.</dd></div>
+    <div><dt>Exportar</dt><dd>Bajar la lista de pedidos en un archivo de Excel o PDF.</dd></div>
+    <div><dt>Ficha</dt><dd>Lista de datos técnicos de un producto: medida, material.</dd></div>
+    <div><dt>Foto original</dt><dd>El archivo que subió el cliente, con toda su calidad.</dd></div>
+    <div><dt>HEIC</dt><dd>Formato en que guardan las fotos muchos iPhone.</dd></div>
+    <div><dt>Hosting</dt><dd>El servicio donde está guardada la web, con los pedidos y las fotos.</dd></div>
+    <div><dt>Interruptor</dt><dd>Botón que enciende o apaga algo. Se guarda al tocarlo.</dd></div>
+    <div><dt>Medio o método de pago</dt><dd>Cómo paga el cliente: Mercado Pago, transferencia o en la sucursal.</dd></div>
+    <div><dt>Modo de prueba</dt><dd>Mercado Pago funcionando sin cobrar de verdad.</dd></div>
+    <div><dt>Nota interna</dt><dd>Texto de un pedido que ve solo el local.</dd></div>
+    <div><dt>Ocultar</dt><dd>Sacar un producto de la tienda sin borrarlo.</dd></div>
+    <div><dt>Pausa</dt><dd>La web se ve, pero no recibe pedidos.</dd></div>
+    <div><dt>Pedido</dt><dd>Una compra confirmada. Tiene un número, como FE&#8209;1035.</dd></div>
+    <div><dt>Pedido abierto</dt><dd>El que todavía no se entregó ni se canceló.</dd></div>
+    <div><dt>Producción</dt><dd>El paso en que se imprime. Solo llegan los pedidos pagos.</dd></div>
+    <div><dt>Resolución</dt><dd>Cuánto detalle tiene una foto. Si es baja para el tamaño elegido, sale borrosa.</dd></div>
+    <div><dt>Retiro urgente</dt><dd>Opción para tener el pedido antes, con un recargo.</dd></div>
+    <div><dt>Superadmin</dt><dd>La cuenta del dueño. Puede hacer todo.</dd></div>
+    <div><dt>Tamaño de copia</dt><dd>Una medida de foto impresa, como 10×15.</dd></div>
+    <div><dt>Unidades</dt><dd>En la lista de pedidos, la suma de copias y productos.</dd></div>
+    <div><dt>Venta</dt><dd>Un pedido cobrado y no cancelado.</dd></div>
+    <div><dt>ZIP</dt><dd>Archivo que junta muchos en uno. Así bajan las fotos de un pedido. Se abre con doble clic.</dd></div>
+    <div><dt>Zona de envío</dt><dd>Un grupo de códigos postales con su precio.</dd></div>
+  </dl>
+</section>
+</body>
+</html>

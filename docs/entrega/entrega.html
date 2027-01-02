@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<!-- Documento de entrega. Después de cambiarlo: node docs/manual-de-usuario/generar.js entrega/entrega.html entrega-1.0.0.pdf -->
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<title>Entrega de la versión 1.0.0 de Foto Express Ushuaia</title>
+<link rel="stylesheet" href="../manual-de-usuario/estilos.css">
+<style>
+@page { @bottom-left { content: 'Entrega de la versión 1.0.0, Foto Express Ushuaia'; } }
+.portada .version { font-size: 19pt; font-weight: 700; margin-top: 4mm; }
+h2 { font-size: 14pt; margin-top: 7mm; }
+.capitulo > h1 + h2 { margin-top: 0; }
+.firmas { display: grid; grid-template-columns: 1fr 1fr; gap: 14mm; margin-top: 12mm; break-inside: avoid; }
+.firmas h3 { margin: 0; }
+.firmas p { margin: 1mm 0 0; color: var(--gris); }
+.firmas dl { margin: 0; }
+.firmas dt { border-top: .3mm solid var(--tinta); padding-top: 1.5mm; margin-top: 15mm; font-size: 9pt; color: var(--gris); }
+.firmas dt:first-child { margin-top: 28mm; }
+</style>
+</head>
+<body>
+
+<section class="portada">
+  <img class="foto" src="../../public/assets/img/fotos/puerto.jpg" alt="">
+  <div>
+    <h1>Entrega del trabajo</h1>
+    <p class="version">Versión 1.0.0</p>
+    <p>Tienda web con panel de administración: qué incluye, qué falta para abrirla, soporte, uso del código y conformidad de las partes.</p>
+    <small><b>Foto Express Ushuaia</b><br>Enero de 2027. Preparado por Austral Solutions.</small>
+  </div>
+</section>
+
+<section class="capitulo">
+  <h1>Qué se entrega</h1>
+  <p class="para">Una tienda para que los clientes suban sus fotos, elijan tamaño y papel, paguen y retiren en el local. Incluye un panel para que el local maneje pedidos, precios y textos.</p>
+
+  <h2>Tienda</h2>
+  <table>
+    <tr><td>Revelado de fotos</td><td>Carga de fotos desde el celular o la computadora, con elección de tamaño, papel, borde y cantidad de copias. Guarda el archivo original, sin perder calidad, y avisa si una foto es chica para el tamaño elegido.</td></tr>
+    <tr><td>Otros productos</td><td>Álbumes, portarretratos y tazas, con fotos, opciones y precios.</td></tr>
+    <tr><td>Diseñador de tazas</td><td>El cliente elige un modelo, suma su foto y una frase, y ve la taza en 3D. El local recibe el archivo para imprimir.</td></tr>
+    <tr><td>Compra</td><td>Carrito, cupones, descuento por cantidad y compra mínima. Se puede comprar sin crear una cuenta.</td></tr>
+    <tr><td>Formas de pago</td><td>Mercado Pago, transferencia, y efectivo o tarjeta en el local.</td></tr>
+    <tr><td>Seguimiento</td><td>Cada cliente ve en qué paso está su pedido desde un enlace propio.</td></tr>
+    <tr><td>Cuenta de cliente</td><td>Opcional: guarda sus datos y sus pedidos.</td></tr>
+    <tr><td>Información</td><td>Inicio, retiro, preguntas frecuentes, contacto y botón de WhatsApp. Se adapta a celular y computadora, con modo claro y oscuro.</td></tr>
+  </table>
+</section>
+
+<section class="capitulo">
+  <h1>Panel y correos</h1>
+  <h2>Panel de administración</h2>
+  <table>
+    <tr><td>Pedidos</td><td>Lista con buscador y estados, descarga de todas las fotos juntas, aviso por WhatsApp, corrección de un paso marcado por error y exportación a Excel y PDF.</td></tr>
+    <tr><td>Ventas</td><td>Total vendido por período, productos más vendidos y formas de pago.</td></tr>
+    <tr><td>Consultas</td><td>Mensajes que llegan desde la página de contacto.</td></tr>
+    <tr><td>Catálogo</td><td>Productos, categorías, precios, descuentos, cupones y zonas de envío.</td></tr>
+    <tr><td>Contenido</td><td>Datos del local, textos y fotos de la web, preguntas frecuentes y condiciones de venta. Permite pausar los pedidos.</td></tr>
+    <tr><td>Métodos de pago</td><td>Activar o apagar cada forma de pago y conectar la cuenta de Mercado Pago.</td></tr>
+    <tr><td>Cuentas</td><td>Cuentas para empleados, con accesos elegidos uno por uno. La contraseña se recupera por correo.</td></tr>
+  </table>
+
+  <h2>Correos automáticos</h2>
+  <ul>
+    <li><b>Al cliente:</b> pedido recibido, pago confirmado, listo para retirar y entregado. También si se corrige un paso o si un pedido de Mercado Pago sigue sin pagar.</li>
+    <li><b>Al local:</b> pedido nuevo, consulta, pago para revisar y pedidos que llevan 7 días sin pagar.</li>
+  </ul>
+
+  <h2>Documentación</h2>
+  <ul>
+    <li><b>Manual del panel,</b> en PDF: cada sección explicada, con imágenes y glosario.</li>
+    <li><b>Manual técnico:</b> cómo está hecho el sistema, para quien lo continúe.</li>
+  </ul>
+</section>
+
+<section class="capitulo">
+  <h1>Qué falta para abrir la tienda</h1>
+  <p class="para">El sistema funciona en una dirección provisoria, <b>australsolutions.com.ar/<wbr>foto-express-ushuaia</b>, con Mercado Pago en modo de prueba. Para abrirlo al público faltan estos pasos.</p>
+
+  <h2>A cargo de Foto Express Ushuaia</h2>
+  <ul>
+    <li>Terminar el alta del hosting en DonWeb y darnos acceso como «Responsable técnico».</li>
+    <li>Decirnos si ya usa su dominio para correos.</li>
+    <li>Mandar las fotos, colores y modelos de álbumes, portarretratos y tazas. Hoy se ven imágenes de ejemplo.</li>
+    <li>Confirmar los modelos de taza y la medida de impresión.</li>
+    <li>Conectar su cuenta de Mercado Pago, cuando le avisemos.</li>
+  </ul>
+
+  <h2>A cargo de Austral Solutions</h2>
+  <ul>
+    <li>Publicar la tienda en el hosting y el dominio del local.</li>
+    <li>Crear la cuenta de superadmin del dueño.</li>
+    <li>Configurar los correos con el dominio del local.</li>
+    <li>Pasar Mercado Pago a modo real y comprobarlo con una compra chica.</li>
+    <li>Cargar los modelos y la medida de las tazas que confirme el local.</li>
+  </ul>
+
+  <h2>Qué no incluye esta versión</h2>
+  <table>
+    <tr><td>Envíos</td><td>La tienda solo ofrece retiro en el local. Las zonas de envío están preparadas y apagadas, hasta que el local defina precios.</td></tr>
+    <tr><td>Facturación</td><td>No emite facturas. El comprobante de Mercado Pago es solo una constancia.</td></tr>
+    <tr><td>Reseñas de Google</td><td>Están preparadas, pero no se muestran: falta una clave de Google.</td></tr>
+    <tr><td>Copias de seguridad</td><td>El sistema no las hace. Dependen del plan de hosting.</td></tr>
+  </table>
+</section>
+
+<section class="capitulo">
+  <h1>Soporte y uso del código</h1>
+  <p class="para">La entrega incluye <b>3 meses de soporte</b>, que se cuentan desde el día en que la tienda abra al público en el dominio del local.</p>
+
+  <h2>Qué incluye</h2>
+  <ul>
+    <li>Corregir errores: algo de lo detallado en este documento que no funciona como corresponde.</li>
+    <li>Responder dudas sobre el uso del panel.</li>
+  </ul>
+
+  <h2>Cómo pedirlo</h2>
+  <p>Por WhatsApp, contando qué pasó y en qué pantalla. Austral Solutions responde dentro de los <b>2 días hábiles</b>. Ese plazo es para responder; el tiempo de la solución depende de cada caso y se avisa en esa respuesta.</p>
+
+  <h2>Qué se presupuesta aparte</h2>
+  <ul>
+    <li>Funciones nuevas o cambios de diseño.</li>
+    <li>Cargar productos, precios, textos o fotos que se pueden cambiar desde el panel.</li>
+    <li>Cualquier trabajo posterior a los 3 meses.</li>
+  </ul>
+  <p>Los pasos a cargo de Austral Solutions para abrir la tienda no son soporte: ya están incluidos en la entrega.</p>
+
+  <h2>Servicios de otras empresas</h2>
+  <p>El hosting y el dominio los contrata y renueva Foto Express Ushuaia. Si se vencen, la tienda deja de funcionar. Mercado Pago descuenta su comisión de cada cobro.</p>
+
+  <h2>Uso del código</h2>
+  <ul>
+    <li><b>Foto Express Ushuaia</b> puede usar y modificar su tienda sin límite de tiempo y sin pagos extra, por su cuenta o con otro profesional.</li>
+    <li><b>Austral Solutions</b> puede reutilizar el código en otros proyectos.</li>
+    <li>La marca, las fotos, los textos y los datos de clientes del local no forman parte de ese código y no se reutilizan.</li>
+  </ul>
+</section>
+
+<section class="capitulo">
+  <h1>Versión y conformidad</h1>
+  <h2>Cómo se numeran las versiones</h2>
+  <p>La <b>1.0.0</b> es la primera versión completa. El número cambia según lo que se modifique después:</p>
+  <table>
+    <tr><td>1.0.1</td><td>Corrección de un error.</td></tr>
+    <tr><td>1.1.0</td><td>Una función nueva.</td></tr>
+    <tr><td>2.0.0</td><td>Un cambio grande en la forma de usar el sistema.</td></tr>
+  </table>
+  <p>Cambiar precios, textos o fotos desde el panel no cambia la versión.</p>
+
+  <h2>Conformidad</h2>
+  <p>Austral Solutions entrega la versión 1.0.0 con lo detallado en este documento. Foto Express Ushuaia la recibe y conoce los pasos que faltan para abrir la tienda.</p>
+
+  <div class="firmas">
+    <div><h3>Austral Solutions</h3><p>Entrega</p><dl><dt>Firma</dt><dt>Nombre y apellido</dt><dt>Fecha</dt></dl></div>
+    <div><h3>Foto Express Ushuaia</h3><p>Recibe</p><dl><dt>Firma</dt><dt>Nombre y apellido</dt><dt>Fecha</dt></dl></div>
+  </div>
+</section>
+</body>
+</html>
