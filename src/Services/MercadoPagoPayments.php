@@ -109,6 +109,25 @@ final class MercadoPagoPayments
         return (bool) $this->db->value('SELECT 1 FROM mercadopago_orders WHERE order_id = ? AND is_applied = 1', [$order['id']]);
     }
 
+    /** Le pregunta a Mercado Pago por los cobros abiertos. False si pagó, si se está procesando o si no se pudo saber. */
+    public function isSurelyUnpaid(array $order): bool
+    {
+        $open = "SELECT id FROM mercadopago_orders WHERE order_id = ? AND status IN ('created', 'processing', 'action_required')";
+        foreach ($this->db->all($open, [$order['id']]) as $row) {
+            if (!$this->account->isConnected()) {
+                return false;
+            }
+            try {
+                $this->sync($row['id']);
+            } catch (MercadoPagoException $e) {
+                error_log($e->getMessage());
+                return false;
+            }
+        }
+        $status = $this->last((int) $order['id'])['status'] ?? '';
+        return $this->isPayable($this->orders->find((int) $order['id'])) && !in_array($status, self::IN_PROGRESS, true) && !$this->reviews((int) $order['id']);
+    }
+
     /** Antes de desconectar la cuenta: después ya no se podría saber si alguien pagó. */
     public function closeAll(): void
     {

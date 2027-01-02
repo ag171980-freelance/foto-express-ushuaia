@@ -136,7 +136,7 @@ Se sube esta misma carpeta a `/public_html/foto-express-ushuaia/`. El `.htaccess
 7. Hacer una compra de prueba completa: subir una foto pesada, recibir el mail, descargarla desde el panel y borrarla.
 8. Borrar el aviso «Sitio en preparación» desde el panel, en Datos del local.
 
-La limpieza de fotos vencidas corre sola una vez por día cuando se usa el panel. Si hay tareas programadas, se puede agendar `php bin/limpiar.php`.
+La limpieza de fotos vencidas corre sola una vez por día cuando se usa el panel. También revisa los pedidos sin pagar (`src/Services/UnpaidOrders.php`): los de Mercado Pago reciben un aviso al sexto día y se cancelan al séptimo; los de transferencia o pago en el local no se cancelan, se le avisa al local. Si hay tareas programadas, se puede agendar `php bin/limpiar.php`.
 
 ## Falta
 

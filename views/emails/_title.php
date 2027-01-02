@@ -1,8 +1,9 @@
 <?php
-/** Ícono grande, título y bajada. @var string $icon @var string $tone ok, warn o vacío (color del local) @var string $title @var ?string $lead */
+/** Ícono grande, título y bajada. @var string $icon @var string $tone ok, warn, off o vacío (color del local) @var string $title @var ?string $lead */
 $accent = (string) setting('accent');
 [$fill, $ink, $halo] = match ($tone ?? '') {
     'ok' => ['#1f9d55', '#ffffff', '#d5efdf'],
+    'off' => ['#5b5866', '#ffffff', '#e9e9ee'],
     'warn' => ['#c4001a', '#ffffff', '#fde7ea'],
     default => [$accent, App\Services\Brand::textOn($accent), '#e9e9ee'],
 };

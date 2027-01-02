@@ -191,6 +191,7 @@ CREATE TABLE orders (
   printed_at         DATETIME NULL,
   paid_at            DATETIME NULL,
   paid_by            INT UNSIGNED NULL,   -- cuenta del panel que confirmó el pago
+  reminded_at        DATETIME NULL,       -- cuándo se avisó que sigue sin pagar
   created_at         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY status_date (status, created_at),
   KEY paid (paid_at),

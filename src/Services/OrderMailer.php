@@ -81,6 +81,26 @@ final class OrderMailer
         ]);
     }
 
+    /** Último aviso antes de cancelar. Devuelve si salió. */
+    public function aboutToExpire(array $order): bool
+    {
+        $message = "{$order['first_name']}, todavía no recibimos el pago. Si no lo pagás, mañana lo cancelamos y borramos sus fotos.";
+        return $this->mailer->send($order['email'], "Tu pedido {$order['number']} se cancela mañana si no lo pagás", 'order-unpaid', ['order' => $order, 'message' => $message, 'preview' => $message]);
+    }
+
+    public function expired(array $order, int $days): void
+    {
+        $message = "{$order['first_name']}, pasaron $days días y no recibimos el pago. No te cobramos nada. Si todavía lo querés, podés hacerlo de nuevo en la web.";
+        $this->mailer->send($order['email'], "Cancelamos tu pedido {$order['number']}", 'order-expired', ['order' => $order, 'message' => $message, 'preview' => $message]);
+    }
+
+    /** Pedidos de transferencia o pago en el local que nadie marcó como pagos. Devuelve si salió. */
+    public function unpaidForShop(array $orders, int $days): bool
+    {
+        $subject = count($orders) === 1 ? "El pedido {$orders[0]['number']} sigue sin pagar" : count($orders) . ' pedidos siguen sin pagar';
+        return $this->mailer->send((string) $this->settings->get('notify_email'), $subject, 'unpaid-admin', ['orders' => $orders, 'days' => $days]);
+    }
+
     /** Texto para la vista previa del mail y para el botón de WhatsApp del panel. */
     public function message(array $order, OrderStatus $status): string
     {

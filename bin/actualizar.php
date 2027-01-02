@@ -75,4 +75,8 @@ if ($missing('mercadopago_orders', 'id')) {
 if ($missing('mercadopago_orders', 'payment')) {
     $step('Datos de cada pago, para el comprobante', 'ALTER TABLE mercadopago_orders ADD payment TEXT NULL AFTER status_detail');
 }
+// 01/01/2027: aviso de pedidos sin pagar.
+if ($missing('orders', 'reminded_at')) {
+    $step('Aviso de pedidos sin pagar', 'ALTER TABLE orders ADD reminded_at DATETIME NULL AFTER paid_by');
+}
 echo $done ? "Base actualizada.\n" : "La base ya estaba al día.\n";

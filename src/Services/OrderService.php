@@ -119,8 +119,7 @@ final class OrderService
             if ($previous === OrderStatus::AwaitingPayment) {
                 $this->orders->markUnpaid($id);
             }
-            $line = date('d/m/Y H:i') . ": {$admin['name']} lo volvió de «{$order['state']->label()}» a «{$previous->label()}».";
-            $this->orders->setNote($id, ltrim("{$order['internal_note']}\n$line"));
+            $this->orders->addNote($order, "{$admin['name']} lo volvió de «{$order['state']->label()}» a «{$previous->label()}».");
         });
         if ($notify) {
             $this->mailer->corrected($order, $previous);

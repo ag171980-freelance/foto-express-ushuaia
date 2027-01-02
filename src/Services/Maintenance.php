@@ -10,7 +10,7 @@ final class Maintenance
 {
     private const MARKER = ROOT . '/storage/logs/ultima-limpieza';
 
-    public function __construct(private PhotoStorage $photos, private Throttle $throttle, private Database $db, private MercadoPagoPayments $mercadoPago)
+    public function __construct(private PhotoStorage $photos, private Throttle $throttle, private Database $db, private MercadoPagoPayments $mercadoPago, private UnpaidOrders $unpaid)
     {
     }
 
@@ -28,6 +28,11 @@ final class Maintenance
         $this->db->run('DELETE FROM password_resets WHERE expires_at < NOW()');
         $deleted = $this->photos->deleteAbandoned();
         $this->mercadoPago->syncOpen();
+        try {
+            $this->unpaid->run();
+        } catch (\Throwable $e) {   // que una falla acá no deje sin abrir el panel
+            error_log('Pedidos sin pagar: ' . $e->getMessage());
+        }
         return $deleted;
     }
 }

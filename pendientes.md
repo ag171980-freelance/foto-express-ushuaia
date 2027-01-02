@@ -20,7 +20,7 @@ Trabajo por hacer en la web. Las preguntas al cliente van en `preguntas-para-el-
 
 ## Mails de la web
 
-**Estado: para cuando tengamos el dominio y el hosting.** Los mails ya están hechos (pedidos, cambios de estado, consultas y recuperar contraseña de clientes). Hoy no se envían: quedan en `storage/logs/mails.log`.
+**Estado: andando en el sitio provisorio desde el 01/01/2027**, con `pedidos@australsolutions.com.ar`. Falta pasarlos al dominio del cliente. Salen al comprar, al recibir el pago, cuando está listo, al entregarlo y si se corrige un paso marcado por error.
 
 - [ ] Averiguar si el cliente ya usa el dominio para correos, para no cortárselos al mudarlo.
 - [ ] Crear una casilla del dominio en el hosting, por ejemplo `pedidos@...`.
@@ -50,17 +50,16 @@ Mientras tanto: el superadmin cambia la de los empleados en Cuentas, y la suya s
 
 ## Mercado Pago
 
-**Estado: andando en modo prueba en el sitio provisorio desde el 31/12/2026.** La aplicación está creada, con sus direcciones de regreso y de avisos, y se hicieron compras de prueba que quedaron acreditadas. Cómo funciona y cómo se activa: README. El cliente ya está de acuerdo, comisión incluida.
+**Estado: andando en modo prueba en el sitio provisorio desde el 31/12/2026.** La aplicación está creada, con sus direcciones de regreso y de avisos, y se hicieron compras de prueba que quedaron acreditadas. El aviso de pago llega solo, aunque el cliente no vuelva a la tienda (probado el 01/01/2027). Cómo funciona y cómo se activa: README. El cliente ya está de acuerdo, comisión incluida.
 
-- [ ] Hacer una compra de prueba y cerrar la pestaña después de pagar, sin volver a la tienda: el pedido tiene que quedar pagado solo, por el aviso de Mercado Pago. Si no pasa, puede ser la protección contra robots de DonWeb.
 - [ ] Antes de abrir, pasar `test` a `false` en `config/config.php`. La conexión con una cuenta real todavía no se probó: los cobros de prueba usan `test_token`.
 - [ ] Avisarle al dueño para que conecte la cuenta, hacer una compra real chica y devolverla.
 - [ ] Al activarlo, sumar Mercado Pago a la respuesta de «¿Cómo puedo pagar?», en Preguntas frecuentes.
-- [ ] Decidir cuánto esperar los pedidos que nadie paga. Hoy quedan en «Esperando el pago», con sus fotos, hasta que el local los cancele.
+- [ ] Contarle al dueño que los pedidos de Mercado Pago sin pagar se cancelan solos a los 7 días, con un aviso el día anterior. Los de transferencia o pago en el local no: le llega un mail para que los revise.
 
 ## Sitio de prueba
 
-**Estado: publicado el 31/12/2026** en `https://australsolutions.com.ar/foto-express-ushuaia`, mientras no esté el hosting del cliente. Se actualiza con un push a GitHub. No aparece en Google y no manda mails.
+**Estado: publicado el 31/12/2026** en `https://australsolutions.com.ar/foto-express-ushuaia`, mientras no esté el hosting del cliente. Se actualiza con un push a GitHub. No aparece en Google.
 
 - [ ] Al pasar al hosting del cliente, cambiar en Mercado Pago las direcciones de regreso y de avisos, y sacar el sitio de prueba.
 

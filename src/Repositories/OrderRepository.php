@@ -119,7 +119,7 @@ final class OrderRepository
 
     public function markUnpaid(int $id): void
     {
-        $this->db->update('orders', ['paid_at' => null, 'paid_by' => null], $id);
+        $this->db->update('orders', ['paid_at' => null, 'paid_by' => null, 'reminded_at' => null], $id);
     }
 
     /** Un pago por Mercado Pago lo pasa a producción. Devuelve false si ya estaba pago o cancelado. */
@@ -134,6 +134,18 @@ final class OrderRepository
     public function markPrinted(int $id): void
     {
         $this->db->update('orders', ['printed_at' => date('Y-m-d H:i:s')], $id);
+    }
+
+    /** Se le avisó que sigue sin pagar (ver UnpaidOrders). */
+    public function markReminded(int $id): void
+    {
+        $this->db->run('UPDATE orders SET reminded_at = NOW() WHERE id = ?', [$id]);
+    }
+
+    /** Suma un renglón con fecha a la nota interna. */
+    public function addNote(array $order, string $text): void
+    {
+        $this->setNote((int) $order['id'], ltrim("{$order['internal_note']}\n" . date('d/m/Y H:i') . ": $text"));
     }
 
     public function setNote(int $id, string $note): void
