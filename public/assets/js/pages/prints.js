@@ -40,9 +40,10 @@ export function init() {
       <div class="photo" data-photo="${photo.id}">
         <div class="photo-stage">
           <div class="${classes}" style="aspect-ratio:${isLandscape ? `${height} / ${width}` : `${width} / ${height}`}"><img src="${esc(photo.src)}" alt="${name}"${frame ? ` style="${frameStyle(chosen.size, isLandscape)}"` : ''}></div>
-          ${PhotoPicker.overlay(photo)}
+          ${photo.status === 'error' ? '' : PhotoPicker.overlay(photo)}
           <button class="photo-remove" type="button" data-remove aria-label="Quitar ${name}">${icon('x')}</button>
         </div>
+        ${photo.status === 'error' ? PhotoPicker.overlay(photo) : ''}
         <div class="photo-foot">
           <span class="photo-name" title="${name}">${name}</span>
           <span class="stepper">

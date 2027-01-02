@@ -73,7 +73,7 @@ export class PhotoPicker {
     this.onChange();
   }
 
-  /** Capa con el avance o el error, para poner arriba de cada foto. */
+  /** El avance, que va sobre la foto, o el error con el botón para reintentar. */
   static overlay(photo) {
     if (photo.status === 'done') return '';
     if (photo.status === 'error') {

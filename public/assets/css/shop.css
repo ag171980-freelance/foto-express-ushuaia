@@ -38,6 +38,8 @@
 .photo-bar > span { display: block; height: 100%; background: var(--text); transition: width .2s; }
 .photo-state.is-error { padding: 10px; border-radius: 8px; background: var(--danger-soft); color: var(--danger); font-size: .85rem; font-weight: 600; justify-items: start; }
 .pd-photo { position: relative; }
+.photo > .photo-state { position: static; grid-template-columns: minmax(0, 1fr); }
+.photo > .photo-state .btn { width: 100%; padding: 0 .25rem; }
 .pd-photo .photo-state { position: static; grid-column: 1 / -1; }
 
 /* ---------- Aviso de pedidos en pausa ---------- */
